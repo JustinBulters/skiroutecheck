@@ -1,0 +1,23 @@
+# build output
+/bin/
+/dist/
+*.exe
+
+# runtime data
+/data/
+
+# local, private deployment config — never commit
+.env
+compose.yml
+docker-compose.yml
+docker-compose.override.yml
+compose.override.yml
+deploy/*.local.*
+deploy/haproxy.cfg
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/

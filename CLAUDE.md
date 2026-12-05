@@ -1,0 +1,66 @@
+# skiroutecheck
+
+One light, cookie-free status page that shows whether four ski circuits are fully skiable today:
+
+| Route | Resort | Status source |
+|---|---|---|
+| Run of Fame | Ski Arlberg | skiarlberg.at live-info (POST `/table/lifts`, `/table/slopes`, JSON wrapping an HTML table) |
+| Der Weisse Ring | Ski Arlberg | same as above |
+| The Challenge | Skicircus Saalbach Hinterglemm Leogang Fieberbrunn | saalbach.com live-info (server-rendered HTML) |
+| Königstour | Hochkönig | hochkoenig.at lift-und-pistenstatus (embedded JSON, ISO-8859-1) |
+
+A route is **green** only when every required lift **and** piste is open, otherwise **red**.
+**Grey** means the data is more than 6 hours old.
+
+## Stack
+- Go, standard library only (+ `golang.org/x/net/html`). Server-rendered `html/template`, works without JS.
+- Data is fetched every 2 hours, cached in memory and in `/data/cache.json`.
+- Docker image: distroless, non-root, read-only filesystem.
+
+## Hard rules
+- **No cookies.** Language and theme preferences live in `localStorage` only. One URL `/`; the server picks the language from `Accept-Language`.
+- **Not findable.** `robots.txt` disallows all crawlers, every response sends `X-Robots-Tag: noindex…`, and known bots get a 403.
+- **No private info in the repo.** The real domain, NAS IP, paths and HAProxy config go in gitignored local files only. Docs use `skiroutecheck.example.com` and `192.0.2.x`.
+- **Security.** No `Server` header, a strict CSP, outbound URLs compiled into the binary, scraped text always escaped, and generic error pages.
+- **Light.** The page must stay under 20 KB gzipped without the map. Leaflet loads only when a route card is opened.
+- **Design must not look AI-generated.** See "Design" below.
+- Version number shown lower-right on every page; keep `CHANGELOG.md` updated.
+
+## Design
+The page is modelled on a lift-station lamp board and Austrian piste signage.
+- **Signature element:** each expanded route is drawn as a line diagram. Lifts are stations with a status lamp, and pistes are the segments between them, shown with their number in a marker coloured by difficulty (blue, red or black).
+- **Fonts:** Barlow Condensed for route names and figures, system UI font for body text. No Inter, no monospace labels, no all-caps eyebrow labels.
+- **Colours:** cold overcast-snow background and slate ink. Lamp green, lamp red and rock grey carry meaning only. Dark mode is a night-valley blue.
+- **Avoid:** gradients, glass effects, shadowed rounded cards, emoji, decorative numbering, and arrows appended to links.
+- **Copy:** short, plain and native per language ("Madlochbahn dicht", "Alles open").
+
+## Layout
+- `mockup/` — the approved static design mockup (reference only, not served).
+- `cmd/skiroutecheck/` — main program: env config, scheduler, HTTP server, `healthcheck` subcommand, `DEMO_DIR` fixture mode.
+- `internal/scrape/` — one scraper per resort (`arlberg.go`, `saalbach.go`, `hochkoenig.go`) plus pure `Parse*` functions; recorded fixtures in `testdata/`.
+- `internal/routes/data/` — `resorts.json` and `route-*.json` (embedded). Each route has variants; a variant is a list of steps; a step is open when ANY alternative is fully open; an alternative lists lifts/pistes that must ALL be open. Unknown JSON fields are rejected.
+- `internal/status/` — `Evaluate` (green/red/grey), `Match` (name matching, piste number fallback), `Store` (cache.json), `Scheduler`. `match_<resort>_test.go` guards that route names still exist in the resort fixtures.
+- `internal/web/` — handlers, `templates/`, `i18n/{nl,en,de}.json`, `static/` (app.css, app.js, map.js, leaflet/, fonts/, geo/), `changelog.json` (shown in the footer).
+
+## Working on it
+- Go 1.27 is installed at `C:\Program Files\Go\bin` (not on the Bash PATH; prefix `export PATH="/c/Program Files/Go/bin:$PATH"`).
+- Preview with real recorded data: `.claude/launch.json` config `demo` (runs `bin/skiroutecheck.exe` with `DEMO_DIR=internal/scrape/testdata`, port 8090). Rebuild first: `go build -o bin/skiroutecheck.exe ./cmd/skiroutecheck`.
+- Before committing: `gofmt -l .`, `go vet ./...`, `go test ./...`, staticcheck, gosec, govulncheck (same as CI).
+- i18n: every key must exist in all three files (startup fails otherwise). Plural rules (`.zero`, `.one`, `.all`) are implemented twice — `internal/web/i18n.go` and `static/app.js` — keep them identical.
+- Adding a release: bump `internal/web/changelog.json`, `CHANGELOG.md`, and the VERSION build arg.
+- Refreshing fixtures: re-record with curl (generic UA, few requests), then run the match tests; a failing match test means a resort renamed a lift.
+
+## Deployment (generic)
+Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating reverse proxy (HAProxy). See `compose.example.yml` and `deploy/haproxy.example.cfg`.
+
+## Behaviour notes
+- A route with several variants (Königstour: yellow/orange direction) is green when at least one variant is fully open; the card shows a lamp per direction.
+- Outside 08:00–17:00 Vienna time the page adds a note that the lifts are closed for the day; lights keep today's last status.
+- Off-season (`SEASON`, default 11-20..04-30) shows a "season closed" message and skips fetching.
+- Visitor IPs are not logged.
+
+## Known open items
+- Run of Fame (Arlberg) and Königstour (Hochkönig) lift lists are our own compilation (official pages publish none); each route carries a `note` saying so. Run of Fame currently skips the Galzig/Albona and Oberlech–Auenfeld stretches.
+- The Challenge is lifts only (no documented piste list). E1 appears twice in the official order (alone and as E1+E2); kept, counted once.
+- Weisse Ring uses ski route 170 (172 is a separate route with the same name).
+- Arlberg `--warning` and Saalbach limited states count as not open. Saalbach "limited" labels are guessed (not seen in fixtures yet).

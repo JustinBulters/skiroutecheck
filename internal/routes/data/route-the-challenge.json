@@ -1,0 +1,340 @@
+{
+  "id": "the-challenge",
+  "name": "The Challenge",
+  "resort": "saalbach",
+  "order": 3,
+  "length_km": 65,
+  "vertical_m": 12400,
+  "level": "red",
+  "duration": {
+    "nl": "± 7 uur",
+    "en": "approx. 7 hours",
+    "de": "ca. 7 Stunden"
+  },
+  "official_url": "https://www.saalbach.com/en/winter/activities/the-challenge_a_1721",
+  "map_url": "https://www.saalbach.com/en/winter/ski-resort/piste-map",
+  "geojson": "the-challenge.geojson",
+  "variants": [
+    {
+      "id": "main",
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "A1",
+                "name": "Schattberg X-press I"
+              },
+              {
+                "kind": "lift",
+                "code": "A2",
+                "name": "Schattberg X-press II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "I1",
+                "name": "Schönleitenbahn I"
+              },
+              {
+                "kind": "lift",
+                "code": "I2",
+                "name": "Schönleitenbahn II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "I4",
+                "name": "Polten 8er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "L6",
+                "name": "Muldenbahn 8er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "L3",
+                "name": "Steinbergbahn I"
+              },
+              {
+                "kind": "lift",
+                "code": "L4",
+                "name": "Steinbergbahn II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "L5",
+                "name": "Asitzgipfelbahn 8er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "L7",
+                "name": "Asitzkogelbahn 8er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "I3",
+                "name": "Schönleiten 6er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "H4",
+                "name": "Panorama 6er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "G1",
+                "name": "Bernkogelbahn I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "G2",
+                "name": "Bernkogel 6er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "D6",
+                "name": "Reiter-Ost 6er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "E5",
+                "name": "TirolS I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "E4",
+                "name": "Reckmoos Süd"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "E1",
+                "name": "Reckmoos Nord I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "F8",
+                "name": "Maiskopf 6er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "F1",
+                "name": "Streuböden I"
+              },
+              {
+                "kind": "lift",
+                "code": "F2",
+                "name": "Streuböden II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "E1",
+                "name": "Reckmoos Nord I"
+              },
+              {
+                "kind": "lift",
+                "code": "E2",
+                "name": "Reckmoos Nord II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "E3",
+                "name": "Hochhörndl 4er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "E6",
+                "name": "TirolS II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "D2",
+                "name": "Hasenauer 8er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "C2",
+                "name": "Spieleck 6er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "B4",
+                "name": "12er NORD"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "B5",
+                "name": "Zehner 6er"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "A3",
+                "name": "Westgipfelbahn I"
+              },
+              {
+                "kind": "lift",
+                "code": "A4",
+                "name": "Westgipfelbahn II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "code": "A5",
+                "name": "Limberg 8er"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

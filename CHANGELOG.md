@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.1.0] - 2026-12-05
+
+First release.
+
+### Added
+
+- Status page for four ski circuits: Der Weisse Ring and Run of Fame (Ski Arlberg), The Challenge (Skicircus Saalbach Hinterglemm Leogang Fieberbrunn), and Königstour (Hochkönig).
+- Green, red and grey status per route, based on the lifts and pistes each route needs. Grey when the data is older than 6 hours.
+- Route cards with a line diagram of the lifts and pistes, and a lazily loaded map.
+- Dutch, English and German, chosen from the `Accept-Language` header.
+- Light and dark theme.
+- Works without JavaScript.
+- Cookie-free operation. Preferences are stored in `localStorage` only.
+- Not indexed by search engines: `robots.txt`, `X-Robots-Tag` and bot blocking.
+- Resort data fetched every 2 hours and cached in memory and in `cache.json`.
+- Docker image (distroless, non-root, read-only filesystem) and example compose file.

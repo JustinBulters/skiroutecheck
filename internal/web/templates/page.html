@@ -1,0 +1,148 @@
+{{define "head"}}<!doctype html>
+<html lang="{{.Lang}}" data-static="{{.Static}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Skiroutecheck</title>
+{{.HeadScript}}
+<link rel="icon" href="{{.Static}}favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{{.Static}}fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{.Static}}app.css">
+<script src="{{.Static}}app.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="mark" href="/">Skiroute<span>check</span></a>
+  <div class="seg">
+    <span class="lang" role="group" aria-label="{{.T "ui.lang"}}" data-t-aria="ui.lang">
+      <button type="button" data-lang="nl" lang="nl" aria-pressed="{{if eq .Lang "nl"}}true{{else}}false{{end}}" disabled>NL</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="{{if eq .Lang "en"}}true{{else}}false{{end}}" disabled>EN</button>
+      <button type="button" data-lang="de" lang="de" aria-pressed="{{if eq .Lang "de"}}true{{else}}false{{end}}" disabled>DE</button>
+    </span>
+    <span class="sep" aria-hidden="true"></span>
+    <button type="button" class="theme" id="theme" aria-label="{{.T "ui.theme"}}" data-t-aria="ui.theme" disabled>
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</header>
+{{end}}
+
+{{define "foot"}}
+<footer>
+  <p><span data-t="footer.sources">{{.T "footer.sources"}}</span> <span data-t="footer.map">{{.T "footer.map"}}</span></p>
+  <details class="ver">
+    <summary><span data-t="footer.version">{{.T "footer.version"}}</span> <b>{{.Version}}</b></summary>
+    <ul aria-label="{{.T "footer.history"}}" data-t-aria="footer.history">
+      {{range .History}}<li><b>{{.Version}}</b> <time datetime="{{.Date}}">{{.Date}}</time>, <span data-tx="{{$.TXJ .Text}}">{{$.TX .Text}}</span></li>{{end}}
+    </ul>
+  </details>
+</footer>
+</div>
+</body>
+</html>
+{{end}}
+
+{{define "page.html"}}{{template "head" .}}
+<div class="layout">
+
+<div class="lead">
+  {{if .OffSeason}}
+  <h1 data-t="offseason.title">{{.T "offseason.title"}}</h1>
+  <p data-t="offseason.text">{{.T "offseason.text"}}</p>
+  {{else}}
+  <h1 data-t="{{.Summary.Key}}" data-a="{{.A "n" .Summary.N "total" .Summary.Total}}">{{.T .Summary.Key "n" .Summary.N "total" .Summary.Total}}</h1>
+  <p><span data-date="{{.Date.Format "2006-01-02"}}">{{.DateText}}</span> <span data-t="intro">{{.T "intro"}}</span></p>
+  {{if .AfterHours}}<p class="notice" data-t="afterhours">{{.T "afterhours"}}</p>{{end}}
+  {{end}}
+</div>
+
+<aside class="legend" aria-label="{{.T "legend"}}" data-t-aria="legend">
+  <h2 data-t="legend.lamps">{{.T "legend.lamps"}}</h2>
+  <ul class="keys">
+    <li><span class="lamp go"></span><span data-t="legend.go">{{.T "legend.go"}}</span></li>
+    <li><span class="lamp stop"></span><span data-t="legend.stop">{{.T "legend.stop"}}</span></li>
+    <li><span class="lamp"></span><span data-t="legend.stale">{{.T "legend.stale"}}</span></li>
+  </ul>
+  <h2 data-t="legend.pistes">{{.T "legend.pistes"}}</h2>
+  <ul class="keys discs">
+    <li class="blue"><span class="disc"></span><span data-t="legend.blue">{{.T "legend.blue"}}</span></li>
+    <li class="red"><span class="disc"></span><span data-t="legend.red">{{.T "legend.red"}}</span></li>
+    <li class="black"><span class="disc"></span><span data-t="legend.black">{{.T "legend.black"}}</span></li>
+    <li class="route-s"><span class="disc"></span><span data-t="legend.route">{{.T "legend.route"}}</span></li>
+  </ul>
+  <h2 data-t="legend.fetched">{{.T "legend.fetched"}}</h2>
+  <dl class="fetched">
+    {{range .Fetched}}<div{{if .Old}} class="old"{{end}}><dt>{{.Name}}</dt><dd>{{if .Time}}{{.Time}}{{else}}<span data-t="legend.never">{{$.T "legend.never"}}</span>{{end}}</dd></div>{{end}}
+  </dl>
+  {{if and .Next (not .OffSeason)}}<p class="next" data-t="legend.next" data-a="{{.A "time" .Next}}">{{.T "legend.next" "time" .Next}}</p>{{end}}
+</aside>
+
+<main class="routes">
+{{range .Resorts}}
+<section class="resort" aria-labelledby="r-{{.ID}}">
+  <h2 id="r-{{.ID}}">{{.Name}}{{if and .Stale .Fetched}} <span class="note" data-t="resort.stale" data-a="{{$.A "n" .StaleHours}}">{{$.T "resort.stale" "n" .StaleHours}}</span>{{end}}</h2>
+  {{range .Routes}}{{template "route" (pair $ .)}}{{end}}
+</section>
+{{end}}
+</main>
+
+</div>
+{{template "foot" .}}{{end}}
+
+{{define "route"}}{{$p := .P}}{{$r := .R}}
+<details class="route" id="{{$r.ID}}">
+  <summary>
+    {{if $r.Multi}}<span class="lamp pair" role="img" aria-label="{{$p.T (print "legend." $r.Light)}}">{{range $r.Variants}}<i class="{{.Light}}"></i>{{end}}</span>
+    {{else}}<span class="lamp {{$r.Light}}" role="img" aria-label="{{$p.T (print "legend." $r.Light)}}" data-t-aria="legend.{{$r.Light}}"></span>{{end}}
+    <span>
+      <h3 class="name">{{$r.Name}}</h3>
+      <span class="sub">{{if $r.Sub.Name}}<b>{{$r.Sub.Name}}</b> {{if $r.Sub.More}}<span data-t="sub.more" data-a="{{$p.A "n" $r.Sub.More}}">{{$p.T "sub.more" "n" $r.Sub.More}}</span> {{end}}{{end}}<span data-t="{{$r.Sub.Key}}" data-a="{{$p.SA $r.Sub}}">{{$p.ST $r.Sub}}</span></span>
+    </span>
+    <span class="figs"><strong data-num="{{$r.LengthKm}}">{{$r.LengthKm}}</strong> <span data-t="unit.km">{{$p.T "unit.km"}}</span><br><strong data-n="{{$r.VerticalM}}">{{$p.N $r.VerticalM}}</strong> <span data-t="unit.vert">{{$p.T "unit.vert"}}</span></span>
+  </summary>
+  <div class="body">
+    <div class="main">
+      {{if $r.Stale}}<p class="stale-note" data-t="{{$r.StaleNote.Key}}" data-a="{{$p.SA $r.StaleNote}}">{{$p.ST $r.StaleNote}}</p>{{end}}
+      {{if $r.Note}}<p class="route-note" data-tx="{{$p.TXJ $r.Note}}">{{$p.TX $r.Note}}</p>{{end}}
+      {{range $r.Variants}}
+        {{if $r.Multi}}<h4 class="variant"><span class="lamp sm {{.Light}}"></span><span data-tx="{{$p.TXJ .Label}}">{{$p.TX .Label}}</span></h4>{{end}}
+        {{if $r.LiftsOnly}}
+        <ul class="lifts" aria-label="{{$p.T "liftlist"}}" data-t-aria="liftlist">
+          {{range .Items}}<li class="{{.State}}"><span class="lamp sm {{.Lamp}}"></span>{{if .Code}}<span class="code">{{.Code}}</span>{{end}}<span>{{if .Alts}}{{range $i, $a := .Alts}}{{if $i}} <span class="or" data-t="or">{{$p.T "or"}}</span> {{end}}{{$a}}{{end}}{{else}}{{.Name}}{{end}}</span>{{if ne .State "open"}} <span class="state closed" data-t="state.{{.State}}">{{$p.T (print "state." .State)}}</span>{{end}}</li>{{end}}
+        </ul>
+        {{else}}
+        <ol class="line" aria-label="{{$p.T "diagram"}}" data-t-aria="diagram">
+          {{range .Items}}{{template "item" (pair $p .)}}{{end}}
+        </ol>
+        {{end}}
+      {{end}}
+    </div>
+    <dl class="facts">
+      <div><dt data-t="facts.length">{{$p.T "facts.length"}}</dt><dd><span data-num="{{$r.LengthKm}}">{{$r.LengthKm}}</span> km</dd></div>
+      <div><dt data-t="facts.vertical">{{$p.T "facts.vertical"}}</dt><dd><span data-n="{{$r.VerticalM}}">{{$p.N $r.VerticalM}}</span> m</dd></div>
+      <div><dt data-t="facts.duration">{{$p.T "facts.duration"}}</dt><dd data-tx="{{$p.TXJ $r.Duration}}">{{$p.TX $r.Duration}}</dd></div>
+      <div><dt data-t="facts.level">{{$p.T "facts.level"}}</dt><dd data-t="level.{{$r.Level}}">{{$p.T (print "level." $r.Level)}}</dd></div>
+    </dl>
+    <div class="links">
+      {{if $r.GeoJSON}}<button type="button" class="btn primary js" data-map="{{$r.GeoJSON}}" data-level="{{$r.Level}}" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
+        <span data-t="btn.map">{{$p.T "btn.map"}}</span></button>{{end}}
+      <a class="btn" href="{{if $r.MapURL}}{{$r.MapURL}}{{else}}{{$r.OfficialURL}}{{end}}" rel="noopener noreferrer" target="_blank"><span data-t="btn.official">{{$p.T "btn.official"}}</span></a>
+      <a class="btn" href="{{$r.StatusURL}}" rel="noopener noreferrer" target="_blank"><span data-t="btn.live">{{$p.T "btn.live"}}</span></a>
+    </div>
+    {{if $r.GeoJSON}}<div class="map" hidden></div>{{end}}
+  </div>
+</details>
+{{end}}
+
+{{define "item"}}{{$p := .P}}{{with .R}}
+{{if eq .Kind "lift"}}<li class="lift{{if .Alts}} alt{{end}}"><span class="node"><span class="lamp sm {{.Lamp}}"></span></span><span class="what">{{if .Alts}}{{range $i, $a := .Alts}}{{if $i}} <span class="or" data-t="or">{{$p.T "or"}}</span> {{end}}{{$a}}{{end}}{{else}}{{.Name}}{{end}}</span>{{template "state" (pair $p .)}}</li>
+{{else}}<li class="piste {{.Level}}{{if ne .State "open"}} closed{{end}}"><span class="node"><span class="disc">{{if eq .Level "route-s"}}<span>{{.Number}}</span>{{else}}{{.Number}}{{end}}</span></span><span class="what">{{.Name}}</span>{{template "state" (pair $p .)}}</li>{{end}}
+{{end}}{{end}}
+
+{{define "state"}}<span class="state{{if ne .R.State "open"}} closed{{end}}" data-t="state.{{.R.State}}">{{.P.T (print "state." .R.State)}}</span>{{end}}

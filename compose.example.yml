@@ -1,0 +1,35 @@
+# Example Docker Compose file. Copy to compose.yml (gitignored) and adjust.
+#
+#   mkdir -p data && sudo chown 65532:65532 data   # the container runs as uid 65532
+#   docker compose up -d --build
+#
+# The app speaks plain HTTP; put it behind a TLS-terminating reverse proxy
+# (see deploy/haproxy.example.cfg).
+services:
+  skiroutecheck:
+    build:
+      context: .
+      args:
+        VERSION: "0.1.0"
+    image: skiroutecheck:0.1.0
+    container_name: skiroutecheck
+    restart: unless-stopped
+    ports:
+      - "8089:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      FETCH_INTERVAL: "2h"
+      SEASON: "11-20..04-30"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    cpus: 0.25
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "1m"
+        max-file: "3"

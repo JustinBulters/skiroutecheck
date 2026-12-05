@@ -1,0 +1,110 @@
+{
+  "id": "run-of-fame",
+  "name": "Run of Fame",
+  "resort": "arlberg",
+  "order": 2,
+  "length_km": 85,
+  "vertical_m": 18000,
+  "level": "black",
+  "duration": {
+    "nl": "1 à 2 dagen",
+    "en": "1 to 2 days",
+    "de": "1 bis 2 Tage"
+  },
+  "official_url": "https://www.skiarlberg.at/en/winter/run-of-fame",
+  "geojson": "run-of-fame.geojson",
+  "note": {
+    "nl": "Er is geen officiële liftlijst. Deze volgorde (noordelijke route, richting Warth) is door ons samengesteld en dus niet officieel; controleer altijd de officiële routekaart.",
+    "en": "There is no official lift list. This sequence (northern route, towards Warth) was compiled by us and is not official; always check the official route map.",
+    "de": "Es gibt keine offizielle Liftliste. Diese Reihenfolge (Nordroute, Richtung Warth) wurde von uns zusammengestellt und ist nicht offiziell; bitte immer die offizielle Routenkarte prüfen."
+  },
+  "variants": [
+    {
+      "id": "main",
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Riffelbahn II"
+              },
+              {
+                "kind": "piste",
+                "name": "Riffelscharte",
+                "number": "16",
+                "level": "route"
+              }
+            ],
+            [
+              {
+                "kind": "lift",
+                "name": "Riffelbahn I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Flexenbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Trittkopfbahn I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Madlochbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Zugerbergbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Auenfeldjet"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Dorfbahn Warth"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+package web
+
+import (
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JustinBulters/skiroutecheck/internal/routes"
+	"github.com/JustinBulters/skiroutecheck/internal/scrape"
+	"github.com/JustinBulters/skiroutecheck/internal/status"
+)
+
+func newTestServer(t *testing.T) *Server {
+	t.Helper()
+	cat, err := routes.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loc, _ := time.LoadLocation("Europe/Vienna")
+	now := time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)
+	st := status.NewStore("")
+	st.Put(scrape.Snapshot{Resort: "arlberg", Fetched: now.Add(-time.Hour), Facilities: []scrape.Facility{
+		{Kind: scrape.Lift, Name: "Rüfikopfbahn I", State: scrape.Open},
+		{Kind: scrape.Lift, Name: "<script>alert(1)</script>", State: scrape.Closed},
+	}})
+	s, err := New(Config{Catalog: cat, Store: st, Version: "1.2.3", Loc: loc, Season: status.DefaultSeason,
+		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+func get(t *testing.T, h http.Handler, path string, hdr map[string]string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	req.Header.Set("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1")
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+	return rr
+}
+
+func TestPage(t *testing.T) {
+	h := newTestServer(t).Handler()
+	rr := get(t, h, "/", map[string]string{"Accept-Language": "de-AT,de;q=0.9,en;q=0.5"})
+	if rr.Code != 200 {
+		t.Fatalf("status %d", rr.Code)
+	}
+	body := rr.Body.String()
+	for _, want := range []string{`<html lang="de"`, "Der Weisse Ring", "Version", "1.2.3"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	if strings.Contains(body, "<script>alert(1)") {
+		t.Error("unescaped upstream data")
+	}
+	hd := rr.Header()
+	for _, k := range []string{"Content-Security-Policy", "X-Robots-Tag", "X-Content-Type-Options", "Strict-Transport-Security"} {
+		if hd.Get(k) == "" {
+			t.Errorf("missing header %s", k)
+		}
+	}
+	if hd.Get("Server") != "" || hd.Get("Set-Cookie") != "" {
+		t.Error("must not send Server or Set-Cookie")
+	}
+	// Conditional request returns 304.
+	if rr2 := get(t, h, "/", map[string]string{"Accept-Language": "de", "If-None-Match": hd.Get("ETag")}); rr2.Code != http.StatusNotModified {
+		t.Errorf("etag revalidation: %d", rr2.Code)
+	}
+}
+
+func TestLanguages(t *testing.T) {
+	h := newTestServer(t).Handler()
+	cases := map[string]string{"nl-NL,nl;q=0.9": `lang="nl"`, "fr-FR": `lang="en"`, "": `lang="en"`, "en-GB,de;q=0.8": `lang="en"`}
+	for al, want := range cases {
+		if body := get(t, h, "/", map[string]string{"Accept-Language": al}).Body.String(); !strings.Contains(body, want) {
+			t.Errorf("Accept-Language %q: want %s", al, want)
+		}
+	}
+}
+
+func TestRoutingAndBots(t *testing.T) {
+	h := newTestServer(t).Handler()
+	if rr := get(t, h, "/nope", nil); rr.Code != 404 {
+		t.Errorf("unknown path: %d", rr.Code)
+	}
+	if rr := get(t, h, "/healthz", nil); rr.Code != 200 || rr.Body.String() != "ok" {
+		t.Errorf("healthz: %d %q", rr.Code, rr.Body.String())
+	}
+	if rr := get(t, h, "/robots.txt", map[string]string{"User-Agent": "Googlebot/2.1"}); rr.Code != 200 || !strings.Contains(rr.Body.String(), "Disallow: /") {
+		t.Errorf("robots: %d", rr.Code)
+	}
+	for _, ua := range []string{"Mozilla/5.0 (compatible; Googlebot/2.1)", "GPTBot/1.2", "Mozilla/5.0 ClaudeBot/1.0", "python-requests/2.32"} {
+		if rr := get(t, h, "/", map[string]string{"User-Agent": ua}); rr.Code != 403 {
+			t.Errorf("bot %q: %d", ua, rr.Code)
+		}
+	}
+	for _, ua := range []string{
+		"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.1 Chrome/156.0 Safari/537.36",
+		"Mozilla/5.0 (Linux; Android 14; CUBOT P80) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36",
+	} {
+		if rr := get(t, h, "/", map[string]string{"User-Agent": ua}); rr.Code != 200 {
+			t.Errorf("browser %q blocked: %d", ua, rr.Code)
+		}
+	}
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	rr := httptest.NewRecorder()
+	h.ServeHTTP(rr, req)
+	if rr.Code != 405 {
+		t.Errorf("POST: %d", rr.Code)
+	}
+}
+
+func TestStaticAndGzip(t *testing.T) {
+	s := newTestServer(t)
+	h := s.Handler()
+	rr := get(t, h, s.staticPrefix+"app.css", map[string]string{"Accept-Encoding": "gzip, br"})
+	if rr.Code != 200 || rr.Header().Get("Content-Encoding") != "gzip" {
+		t.Fatalf("app.css: %d enc=%q", rr.Code, rr.Header().Get("Content-Encoding"))
+	}
+	if !strings.Contains(rr.Header().Get("Cache-Control"), "immutable") {
+		t.Error("static assets should be immutable")
+	}
+	// ServeMux cleans "../" with a redirect; the cleaned path must not serve anything.
+	if rr := get(t, h, s.staticPrefix+"../server.go", nil); rr.Code != 404 && rr.Code != http.StatusTemporaryRedirect {
+		t.Errorf("traversal: %d", rr.Code)
+	}
+	if rr := get(t, h, "/static/server.go", nil); rr.Code != 404 {
+		t.Errorf("cleaned traversal: %d", rr.Code)
+	}
+	if rr := get(t, h, s.staticPrefix+"i18n.json", nil); rr.Code != 200 {
+		t.Errorf("i18n.json: %d", rr.Code)
+	}
+}
+
+func TestPageWeight(t *testing.T) {
+	h := newTestServer(t).Handler()
+	rr := get(t, h, "/", map[string]string{"Accept-Encoding": "gzip"})
+	if n := rr.Body.Len(); n > 20*1024 {
+		t.Errorf("gzipped page is %d bytes, budget is 20 KB", n)
+	}
+}

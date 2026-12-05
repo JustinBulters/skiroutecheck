@@ -1,0 +1,156 @@
+// Package status turns resort snapshots into a green/red/grey light per route.
+package status
+
+import (
+	"strings"
+	"time"
+
+	"github.com/JustinBulters/skiroutecheck/internal/routes"
+	"github.com/JustinBulters/skiroutecheck/internal/scrape"
+)
+
+// Light is what the visitor sees.
+type Light string
+
+const (
+	Green Light = "go"    // every required lift and piste is open
+	Red   Light = "stop"  // at least one required lift or piste is not open
+	Grey  Light = "stale" // no data, or data older than StaleAfter
+)
+
+// StaleAfter is how old a snapshot may be before lights turn grey.
+const StaleAfter = 6 * time.Hour
+
+// ItemStatus is one lift/piste of a route with its current state.
+type ItemStatus struct {
+	routes.Item
+	State   scrape.State
+	Matched string // the resort's own name, empty when not found
+}
+
+// Open reports whether the item is fully open.
+func (i ItemStatus) Open() bool { return i.State == scrape.Open }
+
+// StepStatus is one step: open when any alternative is fully open.
+type StepStatus struct {
+	Alts [][]ItemStatus
+	Open bool
+}
+
+// VariantStatus is the evaluation of one variant (direction).
+type VariantStatus struct {
+	ID       string
+	Label    routes.Text
+	Steps    []StepStatus
+	Open     bool
+	Problems []ItemStatus // items that are not open, in route order, de-duplicated
+	Lifts    int          // number of distinct lifts in this variant
+	Pistes   int          // number of distinct pistes in this variant
+}
+
+// RouteStatus is the evaluation of one route.
+type RouteStatus struct {
+	Route    routes.Route
+	Light    Light
+	Variants []VariantStatus
+	Fetched  time.Time // zero when never fetched
+}
+
+// Evaluate computes the status of r from snap (which may be nil).
+func Evaluate(r routes.Route, snap *scrape.Snapshot, now time.Time) RouteStatus {
+	rs := RouteStatus{Route: r, Light: Grey}
+	var lifts, pistes map[string]scrape.Facility
+	if snap != nil {
+		rs.Fetched = snap.Fetched
+		lifts = scrape.Index(snap.Facilities, scrape.Lift)
+		pistes = scrape.Index(snap.Facilities, scrape.Piste)
+	}
+	anyOpen := false
+	for _, v := range r.Variants {
+		vs := evalVariant(v, lifts, pistes)
+		anyOpen = anyOpen || vs.Open
+		rs.Variants = append(rs.Variants, vs)
+	}
+	switch {
+	case snap == nil || now.Sub(snap.Fetched) > StaleAfter:
+		rs.Light = Grey
+	case anyOpen:
+		rs.Light = Green
+	default:
+		rs.Light = Red
+	}
+	return rs
+}
+
+func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) VariantStatus {
+	vs := VariantStatus{ID: v.ID, Label: v.Label, Open: true}
+	seenProblem := map[string]bool{}
+	seenItem := map[string]bool{}
+	for _, step := range v.Steps {
+		ss := StepStatus{}
+		for _, alt := range step.Any {
+			altOpen := true
+			var items []ItemStatus
+			for _, it := range alt {
+				is := ItemStatus{Item: it, State: scrape.Unknown}
+				if f, ok := Match(it, lifts, pistes); ok {
+					is.State, is.Matched = f.State, f.Name
+				}
+				key := it.Kind + "|" + it.Name
+				if !seenItem[key] {
+					seenItem[key] = true
+					if it.Kind == "lift" {
+						vs.Lifts++
+					} else {
+						vs.Pistes++
+					}
+				}
+				altOpen = altOpen && is.Open()
+				items = append(items, is)
+			}
+			ss.Alts = append(ss.Alts, items)
+			ss.Open = ss.Open || altOpen
+		}
+		if !ss.Open {
+			vs.Open = false
+			for _, alt := range ss.Alts {
+				for _, is := range alt {
+					key := is.Kind + "|" + is.Name
+					if !is.Open() && !seenProblem[key] {
+						seenProblem[key] = true
+						vs.Problems = append(vs.Problems, is)
+					}
+				}
+			}
+		}
+		vs.Steps = append(vs.Steps, ss)
+	}
+	return vs
+}
+
+// Match finds the resort facility for a route item.
+func Match(it routes.Item, lifts, pistes map[string]scrape.Facility) (scrape.Facility, bool) {
+	idx := lifts
+	if it.Kind == "piste" {
+		idx = pistes
+	}
+	if idx == nil {
+		return scrape.Facility{}, false
+	}
+	for _, c := range it.Candidates() {
+		if f, ok := idx[scrape.Normalize(c)]; ok {
+			return f, true
+		}
+	}
+	// Pistes are often published as "<number> <name>" with slightly different
+	// names; fall back to matching on the piste number alone.
+	if it.Kind == "piste" && it.Number != "" {
+		n := scrape.Normalize(it.Number)
+		for k, f := range idx {
+			if k == n || strings.HasPrefix(k, n+" ") {
+				return f, true
+			}
+		}
+	}
+	return scrape.Facility{}, false
+}

@@ -1,0 +1,28 @@
+# Roadmap
+
+## v0.1.0 — first release
+- [x] Design mockup approved
+- [x] Go server: one page, i18n (nl/en/de), light/dark, security headers, robots blocking
+- [x] Scrapers: Ski Arlberg, Saalbach, Hochkönig (with fixtures + tests)
+- [x] Route definitions for the 4 routes
+- [x] Route GeoJSON + lazy Leaflet map (OpenTopoMap + OpenSnowMap overlay)
+- [x] Docker image + compose example, CI (vet, staticcheck, gosec, govulncheck, gitleaks, Trivy)
+- [ ] First deploy and a live fetch against all three resorts
+- [ ] Check Run of Fame and Königstour lift lists on the mountain / with the resorts
+
+## Next
+- Complete the Run of Fame sequence (Galzig/Albona → Stuben, Oberlech → Auenfeld) and add its pistes
+- Add piste lists for The Challenge and the Königstour
+- Publish the image to GHCR from CI on version tags, so the NAS can pull instead of build
+- Pin GitHub Actions and base images by digest (Dependabot keeps them current)
+- Trim the recorded fixtures to the status tables only
+
+## Ideas for later
+- More routes, e.g. Sella Ronda, Skicircus "Saalbach round", the Zillertal "Ski Safari", Hochkönig Königsrunde variants
+- Show the time each lift closes, and warn when the last connecting lift (e.g. the Auenfeldjet) closes soon
+- Per-route "partial" view: which part of the circuit is still skiable
+- Snow and weather per resort (new snow, temperature, avalanche level)
+- Offline support via a tiny service worker (last known status when there's no signal)
+- Optional push or Home Assistant sensor (`/api/status.json`, read-only)
+- Contact the resorts to ask for official data feeds and permission
+- Self-hosted map tiles for the route areas, to remove the external tile dependency

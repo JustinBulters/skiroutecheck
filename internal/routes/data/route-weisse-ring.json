@@ -1,0 +1,170 @@
+{
+  "id": "weisse-ring",
+  "name": "Der Weisse Ring",
+  "resort": "arlberg",
+  "order": 1,
+  "length_km": 22,
+  "vertical_m": 5500,
+  "level": "red",
+  "duration": {
+    "nl": "± 4 uur",
+    "en": "approx. 4 hours",
+    "de": "ca. 4 Stunden"
+  },
+  "official_url": "https://www.skiarlberg.at/en/lech-zuers/winter/highlights-in-the-ski-resort/the-white-ring",
+  "map_url": "https://www.skiarlberg.at/lech-zuers/01-winter/highlights-im-skigebiet/der-weisse-ring/dwr-rennstrecke.pdf",
+  "geojson": "weisse-ring.geojson",
+  "variants": [
+    {
+      "id": "main",
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Rüfikopfbahn I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Rüfikopfbahn II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Steinmännle",
+                "number": "181",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Schüttbodenlift"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Schüttboden-Zürs",
+                "number": "185",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Trittalpbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Hexenboden Direkte",
+                "number": "125",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Seekopfbahn"
+              }
+            ],
+            [
+              {
+                "kind": "lift",
+                "name": "Zürserseebahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Madlochbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Madloch - Zug",
+                "number": "170",
+                "level": "route"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Zugerbergbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Balmengratlift"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Kriegeralpe-Oberlech-Lech",
+                "number": "200",
+                "level": "blue"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

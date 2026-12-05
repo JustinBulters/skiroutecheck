@@ -1,0 +1,6 @@
+{{define "error.html"}}{{template "head" .}}
+<div class="lead error">
+  <h1 data-t="{{.ErrorKey}}">{{.T .ErrorKey}}</h1>
+  <p><a class="btn" href="/"><span data-t="err.back">{{.T "err.back"}}</span></a></p>
+</div>
+{{template "foot" .}}{{end}}

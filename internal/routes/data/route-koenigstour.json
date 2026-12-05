@@ -1,0 +1,194 @@
+{
+  "id": "koenigstour",
+  "name": "Königstour",
+  "resort": "hochkoenig",
+  "order": 4,
+  "length_km": 35,
+  "vertical_m": 7500,
+  "level": "red",
+  "duration": {
+    "nl": "± 3 uur",
+    "en": "approx. 3 hours",
+    "de": "ca. 3 Stunden"
+  },
+  "official_url": "https://www.hochkoenig.at/de/winter/skigebiet/einzigartige-koenigstour-vor-majestaetischer-kulisse.html",
+  "map_url": "https://map.hochkoenig.at/",
+  "geojson": "koenigstour.geojson",
+  "note": {
+    "nl": "Let op: de liftvolgorde is door ons samengesteld op basis van de pistekaart (alleen liften, geen pistes). Controleer het actuele routeverloop bij Hochkönig.",
+    "en": "Note: the lift sequence is our own compilation from the resort's piste map (lifts only, no pistes). Check the current route with Hochkönig.",
+    "de": "Hinweis: Die Lift-Reihenfolge haben wir selbst anhand des Pistenplans zusammengestellt (nur Lifte, keine Pisten). Aktuellen Streckenverlauf bitte beim Skigebiet prüfen."
+  },
+  "variants": [
+    {
+      "id": "yellow",
+      "label": {
+        "nl": "Gele route: Maria Alm naar Mühlbach",
+        "en": "Yellow route: Maria Alm to Mühlbach",
+        "de": "Gelbe Route: Maria Alm nach Mühlbach"
+      },
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Natrunbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Abergbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Abergalmbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Sinalcobahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Bürglalmbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Dacheggbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Fellersbachbahn"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orange",
+      "label": {
+        "nl": "Oranje route: Mühlbach naar Maria Alm",
+        "en": "Orange route: Mühlbach to Maria Alm",
+        "de": "Orange Route: Mühlbach nach Maria Alm"
+      },
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Karbachalmbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Kings Cab"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Zachhofalmbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Wastlhöhelift"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Gabühelbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Hochmaisbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Schwarzeckalmbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Sonnbergbahn"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

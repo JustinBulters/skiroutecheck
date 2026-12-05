@@ -1,0 +1,23 @@
+[
+  {
+    "id": "arlberg",
+    "name": "Ski Arlberg",
+    "short_name": "Ski Arlberg",
+    "status_url": "https://www.skiarlberg.at/en/live-info/cable-cars-lifts",
+    "order": 1
+  },
+  {
+    "id": "saalbach",
+    "name": "Skicircus Saalbach Hinterglemm Leogang Fieberbrunn",
+    "short_name": "Saalbach",
+    "status_url": "https://www.saalbach.com/en/live-info/lifts-and-pistes",
+    "order": 2
+  },
+  {
+    "id": "hochkoenig",
+    "name": "Hochkönig",
+    "short_name": "Hochkönig",
+    "status_url": "https://www.hochkoenig.at/de/winter/skigebiet/lift-und-pistenstatus.html",
+    "order": 3
+  }
+]
