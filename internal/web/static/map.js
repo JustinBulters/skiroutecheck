@@ -29,7 +29,7 @@ window.skiMap = function (el, url, level) {
       style: function (f) {
         var p = f.properties || {};
         if (p.kind === 'lift') {
-          return { color: ink, weight: 2.5, opacity: 0.95, dashArray: p.variant === 'orange' ? '6 4' : null };
+          return { color: ink, weight: 2.5, opacity: 0.95, dashArray: (p.variant === 'orange' || p.variant === 'south') ? '6 4' : null };
         }
         return { color: pc[p.level] || pc[level] || pc.route, weight: 5, opacity: 0.9, lineCap: 'round' };
       },

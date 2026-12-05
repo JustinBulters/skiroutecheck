@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"strconv"
+	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -240,7 +241,15 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 					li.State = "open"
 				}
 				for _, alt := range st.Alts {
-					li.Alts = append(li.Alts, alt[0].Name)
+					parts := make([]string, 0, len(alt))
+					for _, it := range alt {
+						if it.Kind == "piste" && it.Number != "" {
+							parts = append(parts, it.Number+" "+it.Name)
+						} else {
+							parts = append(parts, it.Name)
+						}
+					}
+					li.Alts = append(li.Alts, strings.Join(parts, " + "))
 					if alt[0].Kind == "piste" {
 						li.Kind = "piste"
 					}

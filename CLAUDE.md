@@ -54,16 +54,17 @@ The page is modelled on a lift-station lamp board and Austrian piste signage.
 Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating reverse proxy (HAProxy). See `compose.example.yml` and `deploy/haproxy.example.cfg`.
 - CI publishes `ghcr.io/justinbulters/skiroutecheck` (amd64 + arm64) on every `v*` tag, after test + Trivy; the host runs `docker compose pull && docker compose up -d`. While the repo is private the package is private too: the host needs `docker login ghcr.io` once with a `read:packages` token. Build attestations only run when the repo is public.
 - A local deploy script lives in `.claude/` (gitignored).
-- Some NAS kernels (e.g. Synology DSM) have no CFS quota or PIDs cgroup: `cpus` is refused, `pids_limit` is ignored with a warning.
+- Some NAS kernels have no CFS quota or PIDs cgroup: `cpus` is refused, `pids_limit` is ignored with a warning.
 
 ## Behaviour notes
-- A route with several variants (Königstour: yellow/orange direction) is green when at least one variant is fully open; the card shows a lamp per direction.
+- A route with several variants is green when at least one variant is fully open (Königstour: yellow/orange direction), or, with `"all_variants": true`, only when every variant is open (Run of Fame: north + south together make the 85 km circuit). The card shows a lamp per direction.
 - Outside 08:00–17:00 Vienna time the page adds a note that the lifts are closed for the day; lights keep today's last status.
 - Off-season (`SEASON`, default 11-20..04-30) shows a "season closed" message and skips fetching.
 - Visitor IPs are not logged.
 
 ## Known open items
-- Run of Fame (Arlberg) and Königstour (Hochkönig) lift lists are our own compilation (official pages publish none); each route carries a `note` saying so. Run of Fame currently skips the Galzig/Albona and Oberlech–Auenfeld stretches.
+- Run of Fame follows the official Ski Arlberg RUN of FAME leaflet (winter 2025/26, press materials asset id 2372): north route 13 lifts + 20 pistes, south route 14 lifts + 16 pistes. We add the Riffelbahn I/II lift to the north start (needed to reach route 16 / piste 14), and treat 170/172 Madloch-Zug as either-or. Re-check the leaflet each season.
+- Königstour (Hochkönig) lift list is our own compilation (no official list found); the route carries a `note` saying so.
 - The Challenge is lifts only (no documented piste list). E1 appears twice in the official order (alone and as E1+E2); kept, counted once.
 - Weisse Ring uses ski route 170 (172 is a separate route with the same name).
 - Arlberg `--warning` and Saalbach limited states count as not open. Saalbach "limited" labels are guessed (not seen in fixtures yet).

@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.2.0",
+    "date": "2026-12-05",
+    "text": {
+      "nl": "Run of Fame volgt nu de officiële lijst: alle liften en pistes, noord- en zuidroute.",
+      "en": "Run of Fame now follows the official list: every lift and piste, north and south route.",
+      "de": "Run of Fame folgt jetzt der offiziellen Liste: alle Lifte und Pisten, Nord- und Südroute."
+    }
+  },
+  {
     "version": "0.1.2",
     "date": "2026-12-05",
     "text": {

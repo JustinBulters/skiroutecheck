@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-12-05
+
+### Changed
+- Run of Fame follows the official Ski Arlberg RUN of FAME leaflet: north route (St. Anton → Warth) and south route (Warth → St. Anton), every lift and piste in order. The circuit is green only when both directions are open (new route option `all_variants`).
+- Run of Fame map line redrawn for both directions; official route map linked.
+- A step with alternatives shows every item of each alternative ("Riffelbahn II + 16 Riffelscharte of Riffelbahn I + 14 Riffel I").
+
+### Security
+- GitHub Actions pinned to commit SHAs, CI tools pinned to versions, checkouts without persisted credentials.
+- Base images pinned by digest.
+- The published image is scanned with Trivy as well.
+
 ## [0.1.2] - 2026-12-05
 
 ### Added

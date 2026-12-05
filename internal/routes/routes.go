@@ -53,18 +53,21 @@ type Variant struct {
 
 // Route is one monitored ski circuit.
 type Route struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	Resort      string    `json:"resort"`
-	Order       int       `json:"order"`
-	LengthKm    float64   `json:"length_km"`
-	VerticalM   int       `json:"vertical_m"`
-	Duration    Text      `json:"duration"`
-	Level       string    `json:"level"` // blue, red, black
-	OfficialURL string    `json:"official_url"`
-	MapURL      string    `json:"map_url,omitempty"`
-	GeoJSON     string    `json:"geojson,omitempty"` // file name under web/static/geo
-	Note        Text      `json:"note,omitempty"`
+	ID          string  `json:"id"`
+	Name        string  `json:"name"`
+	Resort      string  `json:"resort"`
+	Order       int     `json:"order"`
+	LengthKm    float64 `json:"length_km"`
+	VerticalM   int     `json:"vertical_m"`
+	Duration    Text    `json:"duration"`
+	Level       string  `json:"level"` // blue, red, black
+	OfficialURL string  `json:"official_url"`
+	MapURL      string  `json:"map_url,omitempty"`
+	GeoJSON     string  `json:"geojson,omitempty"` // file name under web/static/geo
+	Note        Text    `json:"note,omitempty"`
+	// AllVariants: the route is only open when every variant is open (e.g. the
+	// two halves of a circuit). Default: one open variant is enough.
+	AllVariants bool      `json:"all_variants,omitempty"`
 	Variants    []Variant `json:"variants"`
 }
 

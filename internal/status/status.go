@@ -65,16 +65,21 @@ func Evaluate(r routes.Route, snap *scrape.Snapshot, now time.Time) RouteStatus 
 		lifts = scrape.Index(snap.Facilities, scrape.Lift)
 		pistes = scrape.Index(snap.Facilities, scrape.Piste)
 	}
-	anyOpen := false
+	anyOpen, allOpen := false, len(r.Variants) > 0
 	for _, v := range r.Variants {
 		vs := evalVariant(v, lifts, pistes)
 		anyOpen = anyOpen || vs.Open
+		allOpen = allOpen && vs.Open
 		rs.Variants = append(rs.Variants, vs)
+	}
+	open := anyOpen
+	if r.AllVariants {
+		open = allOpen
 	}
 	switch {
 	case snap == nil || now.Sub(snap.Fetched) > StaleAfter:
 		rs.Light = Grey
-	case anyOpen:
+	case open:
 		rs.Light = Green
 	default:
 		rs.Light = Red

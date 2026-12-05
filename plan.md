@@ -8,13 +8,13 @@
 - [x] Route GeoJSON + lazy Leaflet map (OpenTopoMap + OpenSnowMap overlay)
 - [x] Docker image + compose example, CI (vet, staticcheck, gosec, govulncheck, gitleaks, Trivy)
 - [x] First deploy and a live fetch against all three resorts (2026-12-05: 289 / 227 / 93 items, every route item matched)
+- [x] Pin GitHub Actions, CI tools and base images by digest/version (Dependabot keeps them current)
 - [x] Publish the image to GHCR from CI on version tags (multi-arch), NAS pulls instead of builds
-- [ ] Check Run of Fame and Königstour lift lists on the mountain / with the resorts
+- [x] Run of Fame: official lift + piste list (both directions) from the Ski Arlberg leaflet
+- [ ] Check the Königstour lift list on the mountain / with the resort
 
 ## Next
-- Complete the Run of Fame sequence (Galzig/Albona → Stuben, Oberlech → Auenfeld) and add its pistes
 - Add piste lists for The Challenge and the Königstour
-- Pin GitHub Actions and base images by digest (Dependabot keeps them current)
 - Trim the recorded fixtures to the status tables only
 
 ## Ideas for later

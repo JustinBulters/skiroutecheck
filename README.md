@@ -85,7 +85,7 @@ When you add or change a route:
 
 skiroutecheck is an unofficial project. It is not affiliated with, endorsed by, or connected to Ski Arlberg, Skicircus Saalbach Hinterglemm Leogang Fieberbrunn, Hochkönig, or any other ski area. The status comes from the resorts' public websites and may be delayed, incomplete, or wrong. Always check the official status and route information before you ski a circuit.
 
-The Run of Fame and Königstour lift lists are our own compilation. Neither resort publishes an official list in the form the program needs. Check the current route with the resort.
+The Run of Fame list follows the official Ski Arlberg leaflet (both directions, lifts and pistes). The Königstour lift list is our own compilation, because Hochkönig publishes no official list. Check the current route with the resort.
 
 Map data is from OpenStreetMap contributors. The full list of data and asset sources is in [THIRD_PARTY.md](THIRD_PARTY.md).
 

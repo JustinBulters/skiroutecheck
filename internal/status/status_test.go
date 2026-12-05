@@ -72,3 +72,26 @@ func TestEvaluate(t *testing.T) {
 		}
 	})
 }
+
+func TestEvaluateVariants(t *testing.T) {
+	now := time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)
+	r := routes.Route{ID: "t", Variants: []routes.Variant{
+		{ID: "north", Steps: []routes.Step{one(lift("Galzigbahn"))}},
+		{ID: "south", Steps: []routes.Step{one(lift("Rendlbahn"))}},
+	}}
+	s := snap(now,
+		scrape.Facility{Kind: scrape.Lift, Name: "Galzigbahn", State: scrape.Open},
+		scrape.Facility{Kind: scrape.Lift, Name: "Rendlbahn", State: scrape.Closed},
+	)
+	if got := Evaluate(r, s, now).Light; got != Green {
+		t.Fatalf("one open variant: light = %s, want go", got)
+	}
+	r.AllVariants = true
+	if got := Evaluate(r, s, now).Light; got != Red {
+		t.Fatalf("all_variants with one closed: light = %s, want stop", got)
+	}
+	s.Facilities[1].State = scrape.Open
+	if got := Evaluate(r, s, now).Light; got != Green {
+		t.Fatalf("all_variants all open: light = %s, want go", got)
+	}
+}

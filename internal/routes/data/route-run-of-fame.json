@@ -12,15 +12,22 @@
     "de": "1 bis 2 Tage"
   },
   "official_url": "https://www.skiarlberg.at/en/winter/run-of-fame",
+  "map_url": "https://www.skiarlberg.at/api/backend/download/en/asset?id=2372",
   "geojson": "run-of-fame.geojson",
   "note": {
-    "nl": "Er is geen officiële liftlijst. Deze volgorde (noordelijke route, richting Warth) is door ons samengesteld en dus niet officieel; controleer altijd de officiële routekaart.",
-    "en": "There is no official lift list. This sequence (northern route, towards Warth) was compiled by us and is not official; always check the official route map.",
-    "de": "Es gibt keine offizielle Liftliste. Diese Reihenfolge (Nordroute, Richtung Warth) wurde von uns zusammengestellt und ist nicht offiziell; bitte immer die offizielle Routenkarte prüfen."
+    "nl": "Liften en pistes volgens de officiële RUN of FAME-folder van Ski Arlberg (winter 2025/26). De ronde is pas groen als beide richtingen open zijn. Let op: de Flexenbahn en de Auenfeldjet gaan rond 16:00 dicht, daarna kun je niet meer op ski's terug.",
+    "en": "Lifts and pistes follow the official Ski Arlberg RUN of FAME leaflet (winter 2025/26). The circuit is only green when both directions are open. Note: the Flexenbahn and the Auenfeldjet close around 16:00; after that you can't get back on skis.",
+    "de": "Lifte und Pisten laut offiziellem RUN of FAME-Folder von Ski Arlberg (Winter 2025/26). Die Runde ist erst grün, wenn beide Richtungen offen sind. Achtung: Flexenbahn und Auenfeldjet schließen gegen 16:00 Uhr, danach ist keine Rückkehr auf Ski mehr möglich."
   },
+  "all_variants": true,
   "variants": [
     {
-      "id": "main",
+      "id": "north",
+      "label": {
+        "nl": "Noordroute (paars): St. Anton naar Warth",
+        "en": "North route (purple): St. Anton to Warth",
+        "de": "Nordroute (violett): St. Anton nach Warth"
+      },
       "steps": [
         {
           "any": [
@@ -40,6 +47,126 @@
               {
                 "kind": "lift",
                 "name": "Riffelbahn I"
+              },
+              {
+                "kind": "piste",
+                "name": "Riffel I",
+                "number": "14",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Wasserloch",
+                "number": "13",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Rendl Talabfahrt",
+                "number": "1",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Galzigbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Seichböden",
+                "number": "53",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Tanzbödenbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Schwarze Wand",
+                "number": "59",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Arlenmähder",
+                "number": "76",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Schindlergratbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Valfagehrjoch",
+                "number": "85",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Valfagehr",
+                "number": "100",
+                "level": "blue"
               }
             ]
           ]
@@ -59,7 +186,63 @@
             [
               {
                 "kind": "lift",
-                "name": "Trittkopfbahn I"
+                "name": "Trittkopfbahn II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Balmen oben",
+                "number": "134",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Balmen unten",
+                "number": "140",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Übungshangbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Familienabfahrt",
+                "number": "123",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Seekopfbahn"
               }
             ]
           ]
@@ -70,6 +253,26 @@
               {
                 "kind": "lift",
                 "name": "Madlochbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Madloch-Zug",
+                "number": "170",
+                "level": "route"
+              }
+            ],
+            [
+              {
+                "kind": "piste",
+                "name": "Madloch-Zug",
+                "number": "172",
+                "level": "route"
               }
             ]
           ]
@@ -89,6 +292,264 @@
             [
               {
                 "kind": "lift",
+                "name": "Balmengratlift"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Kriegeralpe-Petersboden-Oberlech",
+                "number": "200",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Grubenalpe-Oberlech",
+                "number": "210",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Weibermahd",
+                "number": "243",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Auenfeldjet"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Auenfeld Anschluss Lech-Zürs",
+                "number": "258",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Sonnen-Jet"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Hochalpe",
+                "number": "294",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Karhornbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Abfahrt Warth",
+                "number": "290",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Luchere",
+                "number": "270",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Bildegg",
+                "number": "304",
+                "level": "route"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Dorfabfahrt",
+                "number": "269",
+                "level": "blue"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "south",
+      "label": {
+        "nl": "Zuidroute (oranje): Warth naar St. Anton",
+        "en": "South route (orange): Warth to St. Anton",
+        "de": "Südroute (orange): Warth nach St. Anton"
+      },
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Dorfbahn Warth"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Dorfabfahrt",
+                "number": "269",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Steffisalp-Express"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Wartherhorn",
+                "number": "272",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Wartherhorn-Express"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Bremstel",
+                "number": "291",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Hochalpbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Sunnamahd",
+                "number": "259",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Sichelmahd",
+                "number": "307",
+                "level": "route"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
                 "name": "Auenfeldjet"
               }
             ]
@@ -99,7 +560,227 @@
             [
               {
                 "kind": "lift",
-                "name": "Dorfbahn Warth"
+                "name": "Weibermahdbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Kriegeralpe-Petersboden-Oberlech-Lech",
+                "number": "200",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Rüfikopfbahn I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Rüfikopfbahn II"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Monzabonsee",
+                "number": "180",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Schüttbodenlift"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Schüttboden-Zürs",
+                "number": "185",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Trittalpbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Familienabfahrt",
+                "number": "123",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Trittkopfbahn I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Flexenbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Valfagehrbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Ulmerhütte",
+                "number": "78",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Steissbachtal Zufahrt",
+                "number": "56",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Steissbachtal",
+                "number": "55",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Zammermoos St. Anton",
+                "number": "50",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Rendlbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Salzböden",
+                "number": "11",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Riffelbahn I"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Riffelkar",
+                "number": "15",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Riffelbahn II"
               }
             ]
           ]
