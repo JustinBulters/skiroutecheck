@@ -12,8 +12,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
+	"net/netip"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -67,17 +70,28 @@ type Client struct {
 	UserAgent string
 }
 
-// NewClient returns a client with strict timeouts and no cookie jar.
-func NewClient(userAgent string) *Client {
+// NewClient returns a client with strict timeouts and no cookie jar. It only
+// follows HTTPS redirects within the same site and refuses to connect to
+// private, loopback, link-local and other non-public addresses.
+func NewClient(userAgent string) *Client { return newClient(userAgent, false) }
+
+// newClient is NewClient with the dial guard optional: tests talk to
+// httptest servers on 127.0.0.1 and set allowPrivate.
+func newClient(userAgent string, allowPrivate bool) *Client {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.MaxIdleConns = 4
 	tr.IdleConnTimeout = 30 * time.Second
 	tr.ResponseHeaderTimeout = 20 * time.Second
+	d := &net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}
+	if !allowPrivate {
+		d.Control = dialGuard
+	}
+	tr.DialContext = d.DialContext
 	return &Client{
 		HTTP: &http.Client{
 			Timeout:   30 * time.Second,
 			Transport: tr,
-			// Only follow redirects that stay on HTTPS.
+			// Only follow redirects that stay on HTTPS and on the same site.
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
 				if len(via) >= 3 {
 					return errors.New("too many redirects")
@@ -85,11 +99,41 @@ func NewClient(userAgent string) *Client {
 				if req.URL.Scheme != "https" {
 					return errors.New("refusing non-https redirect")
 				}
+				if h := req.URL.Hostname(); !sameSite(via[0].URL.Hostname(), h) {
+					return fmt.Errorf("refusing cross-site redirect to %s", h)
+				}
 				return nil
 			},
 		},
 		UserAgent: userAgent,
 	}
+}
+
+// sameSite reports whether a redirect from host orig to host target stays on
+// the same site: the same host (ignoring a leading "www.") or a subdomain of it.
+func sameSite(orig, target string) bool {
+	orig = strings.ToLower(strings.TrimPrefix(strings.ToLower(orig), "www."))
+	target = strings.ToLower(target)
+	return orig != "" && (target == orig || strings.HasSuffix(target, "."+orig))
+}
+
+// cgnat is the shared address space (RFC 6598), used by carrier NAT and
+// overlay VPNs such as Tailscale; never a resort website.
+var cgnat = netip.MustParsePrefix("100.64.0.0/10")
+
+// dialGuard runs after DNS resolution, right before each connection, so it
+// also covers redirects and DNS answers that point at internal hosts.
+func dialGuard(_, address string, _ syscall.RawConn) error {
+	ap, err := netip.ParseAddrPort(address)
+	if err != nil {
+		return fmt.Errorf("refusing to dial %q: %w", address, err)
+	}
+	ip := ap.Addr().Unmap()
+	if ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified() ||
+		ip.IsMulticast() || ip.IsLinkLocalMulticast() || ip.IsInterfaceLocalMulticast() || cgnat.Contains(ip) {
+		return fmt.Errorf("refusing to dial non-public address %s", ip)
+	}
+	return nil
 }
 
 // Do performs req and returns at most MaxBody bytes of a 2xx response body.

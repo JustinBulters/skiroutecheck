@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Security
+- The scraper only follows HTTPS redirects that stay on the resort's own site, and refuses to connect to private, loopback, link-local and other non-public addresses.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added
