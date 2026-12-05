@@ -47,12 +47,13 @@ The page is modelled on a lift-station lamp board and Austrian piste signage.
 - Preview with real recorded data: `.claude/launch.json` config `demo` (runs `bin/skiroutecheck.exe` with `DEMO_DIR=internal/scrape/testdata`, port 8090). Rebuild first: `go build -o bin/skiroutecheck.exe ./cmd/skiroutecheck`.
 - Before committing: `gofmt -l .`, `go vet ./...`, `go test ./...`, staticcheck, gosec, govulncheck (same as CI).
 - i18n: every key must exist in all three files (startup fails otherwise). Plural rules (`.zero`, `.one`, `.all`) are implemented twice — `internal/web/i18n.go` and `static/app.js` — keep them identical.
-- Adding a release: bump `internal/web/changelog.json`, `CHANGELOG.md`, and the VERSION build arg.
+- Adding a release: bump `internal/web/changelog.json` and `CHANGELOG.md`, then push an annotated tag `vX.Y.Z`; CI builds and publishes the image (the version comes from the tag).
 - Refreshing fixtures: re-record with curl (generic UA, few requests), then run the match tests; a failing match test means a resort renamed a lift.
 
 ## Deployment (generic)
 Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating reverse proxy (HAProxy). See `compose.example.yml` and `deploy/haproxy.example.cfg`.
-- The repo is private, so the host cannot `git clone` it without a token: deploy by uploading `git archive HEAD` over SSH and running `docker compose up -d --build` there (the script for that is local only, in `.claude/`).
+- CI publishes `ghcr.io/justinbulters/skiroutecheck` (amd64 + arm64) on every `v*` tag, after test + Trivy; the host runs `docker compose pull && docker compose up -d`. While the repo is private the package is private too: the host needs `docker login ghcr.io` once with a `read:packages` token. Build attestations only run when the repo is public.
+- A local deploy script lives in `.claude/` (gitignored).
 - Some NAS kernels (e.g. Synology DSM) have no CFS quota or PIDs cgroup: `cpus` is refused, `pids_limit` is ignored with a warning.
 
 ## Behaviour notes

@@ -1,17 +1,22 @@
 # Example Docker Compose file. Copy to compose.yml (gitignored) and adjust.
 #
 #   mkdir -p data && sudo chown 65532:65532 data   # the container runs as uid 65532
-#   docker compose up -d --build
+#   docker compose pull && docker compose up -d     # also how you update
+#
+# The image is built and published by CI on every version tag (amd64 + arm64).
+# Pin a version (e.g. :0.1.2 or :0.1) instead of :latest if you prefer.
+# If the image is private: docker login ghcr.io (token with read:packages).
 #
 # The app speaks plain HTTP; put it behind a TLS-terminating reverse proxy
 # (see deploy/haproxy.example.cfg).
 services:
   skiroutecheck:
-    build:
-      context: .
-      args:
-        VERSION: "0.1.1"
-    image: skiroutecheck:0.1.1
+    image: ghcr.io/justinbulters/skiroutecheck:latest
+    # Or build from source instead: remove the image line above and use
+    # build:
+    #   context: .
+    #   args:
+    #     VERSION: "dev"
     container_name: skiroutecheck
     restart: unless-stopped
     ports:
@@ -26,7 +31,7 @@ services:
     security_opt:
       - no-new-privileges:true
     mem_limit: 64m
-    # cpus: 0.25   # not supported on Synology DSM kernels (no CFS quota)
+    # cpus: 0.25   # not supported on some NAS kernels (no CFS quota)
     pids_limit: 64
     logging:
       driver: json-file

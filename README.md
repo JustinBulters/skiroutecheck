@@ -55,9 +55,15 @@ The program reads these environment variables. All of them are optional.
 
 ## Run with Docker
 
+CI publishes a multi-arch image (linux/amd64, linux/arm64) to `ghcr.io/justinbulters/skiroutecheck` for every version tag, after the tests and the Trivy scan pass. Tags: `latest`, `0.1`, `0.1.2`.
+
 ```sh
-docker compose -f compose.example.yml up -d
+cp compose.example.yml compose.yml
+mkdir -p data && sudo chown 65532:65532 data
+docker compose pull && docker compose up -d
 ```
+
+To build from source instead, swap the `image:` line for the commented `build:` block in the compose file.
 
 The example compose file publishes the container's port 8080 on host port 8089, and mounts a volume for `/data`. The container image is distroless, runs as a non-root user, and has a read-only root filesystem.
 

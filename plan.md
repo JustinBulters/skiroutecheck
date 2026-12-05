@@ -8,12 +8,12 @@
 - [x] Route GeoJSON + lazy Leaflet map (OpenTopoMap + OpenSnowMap overlay)
 - [x] Docker image + compose example, CI (vet, staticcheck, gosec, govulncheck, gitleaks, Trivy)
 - [x] First deploy and a live fetch against all three resorts (2026-12-05: 289 / 227 / 93 items, every route item matched)
+- [x] Publish the image to GHCR from CI on version tags (multi-arch), NAS pulls instead of builds
 - [ ] Check Run of Fame and Königstour lift lists on the mountain / with the resorts
 
 ## Next
 - Complete the Run of Fame sequence (Galzig/Albona → Stuben, Oberlech → Auenfeld) and add its pistes
 - Add piste lists for The Challenge and the Königstour
-- Publish the image to GHCR from CI on version tags, so the NAS can pull instead of build
 - Pin GitHub Actions and base images by digest (Dependabot keeps them current)
 - Trim the recorded fixtures to the status tables only
 

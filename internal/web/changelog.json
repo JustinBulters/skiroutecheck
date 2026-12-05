@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.1.2",
+    "date": "2026-12-05",
+    "text": {
+      "nl": "Geen zichtbare wijzigingen; nieuwe manier van uitrollen.",
+      "en": "No visible changes; new way of deploying.",
+      "de": "Keine sichtbaren Änderungen; neue Art der Bereitstellung."
+    }
+  },
+  {
     "version": "0.1.1",
     "date": "2026-12-05",
     "text": {

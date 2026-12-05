@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.2] - 2026-12-05
+
+### Added
+- CI publishes a multi-arch image (amd64, arm64) to ghcr.io on every version tag, after tests and the Trivy scan.
+
+### Changed
+- Dockerfile cross-compiles instead of building under emulation.
+- Compose example pulls the published image; building from source is a commented alternative.
+
 ## [0.1.1] - 2026-12-05
 
 ### Fixed

@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ---- build ----
-FROM golang:1.27-alpine AS build
+# Runs on the build machine's own platform and cross-compiles (no emulation needed).
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
 WORKDIR /src
 ENV CGO_ENABLED=0 GOFLAGS=-trimpath
 COPY go.mod go.sum ./
@@ -9,7 +10,8 @@ RUN go mod download && go mod verify
 COPY cmd ./cmd
 COPY internal ./internal
 ARG VERSION=dev
-RUN go build -ldflags "-s -w -buildid= -X main.version=${VERSION}" -o /out/skiroutecheck ./cmd/skiroutecheck \
+ARG TARGETOS=linux TARGETARCH
+RUN GOOS=$TARGETOS GOARCH=$TARGETARCH go build -ldflags "-s -w -buildid= -X main.version=${VERSION}" -o /out/skiroutecheck ./cmd/skiroutecheck \
  && mkdir -p /out/data
 
 # ---- run ----
