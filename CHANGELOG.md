@@ -4,7 +4,7 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-05
 
 ### Added
 - Route maps for The Challenge, Königstour and Sellaronda now draw the pistes between the lifts, so the whole circuit reads as one line. Piste lines come from OpenStreetMap (ODbL, via Overpass, December 2026), picked along the official piste numbers where the route lists them.

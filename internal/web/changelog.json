@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-05",
+    "text": {
+      "nl": "De kaarten van The Challenge, de Königstour en de Sellaronda tonen nu ook de pistes. De route valt beter op en de kaart opent in beeld.",
+      "en": "The maps for The Challenge, the Königstour and the Sellaronda now show the pistes too. The route stands out more and the map opens in view.",
+      "de": "Die Karten von The Challenge, der Königstour und der Sellaronda zeigen jetzt auch die Pisten. Die Route ist besser zu sehen und die Karte öffnet sich im Blickfeld."
+    }
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-05",
     "text": {
