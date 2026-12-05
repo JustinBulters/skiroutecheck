@@ -6,6 +6,9 @@
 //	DATA_DIR        directory for cache.json         (default "./data")
 //	FETCH_INTERVAL  time between fetches             (default "2h", minimum 15m)
 //	SEASON          fetch window "MM-DD..MM-DD"      (default "11-20..04-30")
+//	HEALTH_TOKEN    optional; when set, /healthz/data requires the header
+//	                "X-Health-Token: <token>" and answers 404 otherwise
+//	                (/healthz stays public)
 //	DEMO_DIR        dev only: load recorded fixtures from this directory
 //	                instead of fetching (e.g. internal/scrape/testdata)
 package main
@@ -94,6 +97,7 @@ func run(log *slog.Logger) error {
 
 	srv, err := web.New(web.Config{
 		Catalog: cat, Store: store, Version: version, Loc: loc, Season: season, Log: log,
+		HealthToken: os.Getenv("HEALTH_TOKEN"),
 	})
 	if err != nil {
 		return err

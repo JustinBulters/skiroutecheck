@@ -63,7 +63,7 @@ Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating re
 - Outside 08:00–17:00 Vienna time the page adds a note that the lifts are closed for the day; lights keep today's last status.
 - Off-season (`SEASON`, default 11-20..04-30) shows a "season closed" message and skips fetching.
 - Visitor IPs are not logged.
-- `/healthz` = process alive (Docker, HAProxy). `/healthz/data` = 503 in season when data is >6 h old or a route item no longer matches (for Uptime Kuma). Both bypass the bot block.
+- `/healthz` = process alive (Docker, HAProxy). `/healthz/data` = 503 in season when data is >6 h old or a route item no longer matches (for Uptime Kuma); with `HEALTH_TOKEN` set it needs a matching `X-Health-Token` header, else 404. Both bypass the bot block.
 - Weekly `live check` workflow (Mon, Dec–Apr) runs `TestLiveMatch` (`SKIROUTECHECK_LIVE=1`) against the real resort sites. GitHub disables scheduled workflows after 60 days without repo activity; re-enable it in the Actions tab if needed.
 - Repo rules: `main` can't be force-pushed or deleted; `v*` tags can only be created by an admin and never moved or deleted (a tag is production within an hour via the `latest` image). Secret scanning + push protection are on.
 

@@ -53,6 +53,7 @@ The program reads these environment variables. All of them are optional.
 | `FETCH_INTERVAL` | `2h` | How often the resort pages are fetched (Go duration) |
 | `SEASON` | `11-20..04-30` | Yearly window in which fetching is active, as `MM-DD..MM-DD` |
 | `USER_AGENT_CONTACT` | this repository's URL | URL added to the User-Agent of outgoing requests, so resorts know who is asking |
+| `HEALTH_TOKEN` | (empty) | Optional. When set, `/healthz/data` requires the header `X-Health-Token: <token>` and answers `404` without it. `/healthz` stays public |
 | `DEMO_DIR` | (empty) | Development only: serve the recorded fixtures from this directory (e.g. `internal/scrape/testdata`) instead of fetching |
 
 ## Run with Docker
@@ -76,7 +77,7 @@ The image tag `latest` always points at the newest release, so an updater such a
 ### Monitoring
 
 - `/healthz` answers `ok` while the server runs. Use it for Docker and the reverse proxy.
-- `/healthz/data` is for an uptime monitor such as Uptime Kuma. In season it returns `503` with the reason when a resort's data is more than 6 hours old (`stale arlberg`), or when a route's lift or piste no longer appears on the resort's site (`unmatched the-challenge: 212`), which usually means it was renamed. Off-season it always returns `ok`.
+- `/healthz/data` is for an uptime monitor such as Uptime Kuma. In season it returns `503` with the reason when a resort's data is more than 6 hours old (`stale arlberg`), or when a route's lift or piste no longer appears on the resort's site (`unmatched the-challenge: 212`), which usually means it was renamed. Off-season it always returns `ok`. The response names routes and lifts, so restrict it: set `HEALTH_TOKEN` and send it as the `X-Health-Token` header from the monitor (Uptime Kuma: Headers `{"X-Health-Token": "…"}`), or allow only the monitor's IP in the reverse proxy (see `deploy/haproxy.example.cfg`).
 - A weekly GitHub Actions job (`live check`, Mondays from December to April) fetches the three resort sites and runs the same name check, so a renamed lift fails a CI run and GitHub notifies you.
 
 ## Adding a route

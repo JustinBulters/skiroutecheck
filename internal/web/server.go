@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"crypto/sha256"
+	"crypto/subtle"
 	"embed"
 	"encoding/base64"
 	"encoding/hex"
@@ -64,6 +65,9 @@ type Config struct {
 	Season  status.Season
 	Log     *slog.Logger
 	Now     func() time.Time
+	// HealthToken, when set, is required in the X-Health-Token header of
+	// /healthz/data; without it the endpoint answers 404.
+	HealthToken string
 }
 
 // Server is the HTTP handler of the site.
@@ -81,6 +85,7 @@ type Server struct {
 	staticPrefix string
 	csp          string
 	history      []release
+	healthToken  []byte
 
 	// Rendered page per language, so a burst of requests costs one render
 	// and one gzip per pageTTL instead of one per request.
@@ -120,6 +125,9 @@ func New(cfg Config) (*Server, error) {
 	}
 	if s.now == nil {
 		s.now = time.Now
+	}
+	if cfg.HealthToken != "" {
+		s.healthToken = []byte(cfg.HealthToken)
 	}
 	v := safeVersion.ReplaceAllString(cfg.Version, "")
 	if v == "" {
@@ -412,7 +420,13 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 // so stale upstream data never takes the site itself out of a load balancer.
 // 503 when, in season, a resort's data is stale or a route item no longer
 // matches anything the resort publishes (usually a renamed lift).
+// With a health token configured, callers without the right X-Health-Token
+// get the ordinary 404 page, so the endpoint looks like it does not exist.
 func (s *Server) handleDataHealth(w http.ResponseWriter, r *http.Request) {
+	if s.healthToken != nil && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Health-Token")), s.healthToken) != 1 {
+		s.handleNotFound(w, r)
+		return
+	}
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	now := s.now()

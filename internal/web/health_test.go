@@ -84,6 +84,40 @@ func TestDataHealth(t *testing.T) {
 			t.Fatalf("got %d %q", rr.Code, rr.Body.String())
 		}
 	})
+	t.Run("health token", func(t *testing.T) {
+		for _, tc := range []struct {
+			name    string
+			fetched time.Time
+			header  string
+			want    int
+		}{
+			{"missing header", now, "", 404},
+			{"wrong header", now, "wrong", 404},
+			{"prefix of the token", now, "s3cre", 404},
+			{"right header, healthy", now, "s3cret", 200},
+			{"right header, stale", now.Add(-7 * time.Hour), "s3cret", 503},
+		} {
+			s := fixtureServer(t, now, tc.fetched)
+			s.healthToken = []byte("s3cret")
+			hdr := map[string]string{}
+			if tc.header != "" {
+				hdr["X-Health-Token"] = tc.header
+			}
+			rr := get(t, s.Handler(), "/healthz/data", hdr)
+			if rr.Code != tc.want {
+				t.Errorf("%s: got %d, want %d", tc.name, rr.Code, tc.want)
+			}
+			if tc.want == 404 && strings.Contains(rr.Body.String(), "stale") {
+				t.Errorf("%s: 404 body leaks health details", tc.name)
+			}
+		}
+		// /healthz stays public.
+		s := fixtureServer(t, now, now)
+		s.healthToken = []byte("s3cret")
+		if rr := get(t, s.Handler(), "/healthz", nil); rr.Code != 200 {
+			t.Errorf("/healthz with token configured: %d", rr.Code)
+		}
+	})
 	t.Run("monitoring bots are not blocked", func(t *testing.T) {
 		rr := get(t, fixtureServer(t, now, now).Handler(), "/healthz/data", map[string]string{"User-Agent": "Uptime-Kuma/2.0.0 bot"})
 		if rr.Code != 200 {
