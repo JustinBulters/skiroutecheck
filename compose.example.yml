@@ -4,14 +4,25 @@
 #   docker compose pull && docker compose up -d     # also how you update
 #
 # The image is built and published by CI on every version tag (amd64 + arm64).
-# Pin a version (e.g. :0.1.2 or :0.1) instead of :latest if you prefer.
+# Pin both the version and its digest, so a moved or replaced tag can never
+# change what runs. The digest is in the GitHub Release notes of that version
+# ("Image" section), or ask the registry:
+#
+#   docker buildx imagetools inspect ghcr.io/justinbulters/skiroutecheck:<version>
+#
+# Verify the build provenance before deploying (attestations exist only while
+# the repository is public):
+#
+#   gh attestation verify oci://ghcr.io/justinbulters/skiroutecheck:<version> --owner JustinBulters
+#
+# To update: change version and digest, then pull and up -d again.
 # If the image is private: docker login ghcr.io (token with read:packages).
 #
 # The app speaks plain HTTP; put it behind a TLS-terminating reverse proxy
 # (see deploy/haproxy.example.cfg).
 services:
   skiroutecheck:
-    image: ghcr.io/justinbulters/skiroutecheck:latest
+    image: ghcr.io/justinbulters/skiroutecheck:<version>@sha256:<digest>
     # Or build from source instead: remove the image line above and use
     # build:
     #   context: .
@@ -19,8 +30,15 @@ services:
     #     VERSION: "dev"
     container_name: skiroutecheck
     restart: unless-stopped
+    # Published on loopback only: reachable for a reverse proxy on this host.
+    # If HAProxy (or an uptime monitor) runs on another host, bind to the LAN
+    # IP that faces it instead, e.g. "192.0.2.10:8089:8080", and limit the
+    # port to that host with a DOCKER-USER iptables rule. Docker's own rules
+    # bypass UFW/firewalld, so a host firewall alone does not protect it:
+    #   iptables -I DOCKER-USER -p tcp --dport 8080 ! -s 192.0.2.1 -j DROP
+    #   (8080 is the container port after DNAT; 192.0.2.1 = the HAProxy host)
     ports:
-      - "8089:8080"
+      - "127.0.0.1:8089:8080"
     volumes:
       - ./data:/data
     environment:

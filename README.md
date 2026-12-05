@@ -68,7 +68,7 @@ docker compose pull && docker compose up -d
 
 To build from source instead, swap the `image:` line for the commented `build:` block in the compose file.
 
-The example compose file publishes the container's port 8080 on host port 8089, and mounts a volume for `/data`. The container image is distroless, runs as a non-root user, and has a read-only root filesystem.
+The example compose file pins the image by version and digest, publishes the container's port 8080 on host port 8089 on loopback only (bind the LAN IP that faces your proxy if it runs on another host, see the comments in the file), and mounts a volume for `/data`. The container image is distroless, runs as a non-root user, and has a read-only root filesystem.
 
 The service speaks plain HTTP. Put it behind a reverse proxy that terminates TLS. An example HAProxy configuration is in `deploy/haproxy.example.cfg`. Use your own domain in place of `skiroutecheck.example.com`.
 

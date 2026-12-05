@@ -114,8 +114,10 @@ jobs:
       - name: GitHub Release with the changelog entry
         env:
           GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.push.outputs.digest }}
         run: |
           ver="${GITHUB_REF_NAME#v}"
           awk -v v="$ver" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
           test -s notes.md || echo "See CHANGELOG.md." > notes.md
+          printf '\n### Image\n\n`%s:%s@%s`\n' "$IMAGE" "$ver" "$DIGEST" >> notes.md
           gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag
