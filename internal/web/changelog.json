@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-05",
+    "text": {
+      "nl": "Veiligheid: de site is beter beschermd en blijft snel bij veel bezoekers. Er verandert niets aan wat je ziet.",
+      "en": "Security: the site is better protected and stays fast under heavy traffic. Nothing changes in what you see.",
+      "de": "Sicherheit: die Seite ist besser geschützt und bleibt auch bei vielen Besuchern schnell. Am Aussehen ändert sich nichts."
+    }
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-05",
     "text": {
