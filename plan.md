@@ -18,7 +18,14 @@
 - Trim the recorded fixtures to the status tables only
 
 ## Ideas for later
-- More routes, e.g. Sella Ronda, Skicircus "Saalbach round", the Zillertal "Ski Safari", Hochkönig Königsrunde variants
+- More routes (each needs a new resort scraper; check that a live lift-status page exists first):
+  - Sella Ronda (Dolomiti Superski): orange and green direction, fits the two-variant model
+  - Zillertal Ski Safari / Zillertal Arena circuit
+  - SkiWelt Ski Safari (Wilder Kaiser–Brixental)
+  - Kitzbühel Ski Safari
+  - Ischgl–Samnaun Silvretta circuit / Smuggler's Route to Samnaun
+  - 3 Vallées Grand Tour (official route definition less clear-cut)
+  - Zermatt–Cervinia crossing (Matterhorn Ski Paradise, two countries)
 - Show the time each lift closes, and warn when the last connecting lift (e.g. the Auenfeldjet) closes soon
 - Per-route "partial" view: which part of the circuit is still skiable
 - Snow and weather per resort (new snow, temperature, avalanche level)
