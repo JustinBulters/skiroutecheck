@@ -16,6 +16,11 @@
 #   gh attestation verify oci://ghcr.io/justinbulters/skiroutecheck:<version> --owner JustinBulters
 #
 # To update: change version and digest, then pull and up -d again.
+#
+# Auto-updating with Watchtower instead? Use the tag only
+# (ghcr.io/justinbulters/skiroutecheck:latest): Watchtower follows tags, and
+# a digest-pinned image is never updated. The trade-off: a new version goes
+# live without you checking it first.
 # If the image is private: docker login ghcr.io (token with read:packages).
 #
 # The app speaks plain HTTP; put it behind a TLS-terminating reverse proxy
