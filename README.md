@@ -1,12 +1,14 @@
 # skiroutecheck
 
-skiroutecheck is a small status page that shows whether four ski circuits are fully open today. It is a single page with no cookies and no tracking.
+skiroutecheck is a small status page that shows whether six ski circuits are fully open today. It is a single page with no cookies and no tracking.
 
 The circuits are:
 
 - **Der Weisse Ring** and **Run of Fame** (Ski Arlberg)
 - **The Challenge** (Skicircus Saalbach Hinterglemm Leogang Fieberbrunn)
 - **Königstour** (Hochkönig)
+- **Sellaronda** (Dolomiti Superski)
+- **3 Vallées Challenge** (Les 3 Vallées)
 
 Each circuit has a light:
 
@@ -91,9 +93,9 @@ When you add or change a route:
 
 ## Data sources and disclaimer
 
-skiroutecheck is an unofficial project. It is not affiliated with, endorsed by, or connected to Ski Arlberg, Skicircus Saalbach Hinterglemm Leogang Fieberbrunn, Hochkönig, or any other ski area. The status comes from the resorts' public websites and may be delayed, incomplete, or wrong. Always check the official status and route information before you ski a circuit.
+skiroutecheck is an unofficial project. It is not affiliated with, endorsed by, or connected to Ski Arlberg, Skicircus Saalbach Hinterglemm Leogang Fieberbrunn, Hochkönig, Dolomiti Superski, Val Gardena, Les 3 Vallées, or any other ski area. The status comes from the resorts' public websites and may be delayed, incomplete, or wrong. Always check the official status and route information before you ski a circuit.
 
-The Run of Fame list follows the official Ski Arlberg leaflet (both directions, lifts and pistes). The Königstour lift list is our own compilation, because Hochkönig publishes no official list. Check the current route with the resort.
+The Run of Fame list follows the official Ski Arlberg leaflet (both directions, lifts and pistes). The Königstour follows the Königstour lines on the official Hochkönig map (map.hochkoenig.at). The Sellaronda follows the official Dolomiti Superski Sellaronda map; its status comes from the Val Gardena open-lifts page. Les 3 Vallées has no signposted circuit: the 3 Vallées Challenge is the resort's published itinerary for good skiers. Check the current route with the resort.
 
 Map data is from OpenStreetMap contributors. The full list of data and asset sources is in [THIRD_PARTY.md](THIRD_PARTY.md).
 

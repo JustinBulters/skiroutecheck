@@ -69,7 +69,7 @@
   "stale.note.nonext": "{resort} last answered at {time}.",
   "stale.never.nonext": "We don't have data from {resort} yet.",
 
-  "footer.sources": "Status taken from the Ski Arlberg, Saalbach and Hochkönig websites every 2 hours. No guarantee: if in doubt, check the resort's site.",
+  "footer.sources": "Status taken from the Ski Arlberg, Saalbach, Hochkönig, Val Gardena (Sellaronda) and Les 3 Vallées websites every 2 hours. No guarantee: if in doubt, check the resort's site.",
   "footer.map": "Map © OpenStreetMap contributors, OpenTopoMap (CC-BY-SA), OpenSnowMap.",
   "footer.version": "Version",
   "footer.history": "Version history",

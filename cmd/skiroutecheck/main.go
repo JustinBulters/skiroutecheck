@@ -105,7 +105,7 @@ func run(log *slog.Logger) error {
 	if demo == "" {
 		sched := &status.Scheduler{
 			Store:    store,
-			Scrapers: []scrape.Scraper{scrape.Arlberg{}, scrape.Saalbach{}, scrape.Hochkoenig{}},
+			Scrapers: []scrape.Scraper{scrape.Arlberg{}, scrape.Saalbach{}, scrape.Hochkoenig{}, scrape.Dolomiti{}, scrape.Les3Vallees{}},
 			Client:   scrape.NewClient("skiroutecheck/" + version + " (+" + env("USER_AGENT_CONTACT", "https://github.com/JustinBulters/skiroutecheck") + ")"),
 			Interval: interval,
 			Season:   season,
@@ -225,5 +225,25 @@ func loadDemo(store *status.Store, dir string) error {
 	}
 	// Deliberately old, to show the grey "stale" state in demo mode.
 	store.Put(scrape.Snapshot{Resort: "hochkoenig", Fetched: now.Add(-7 * time.Hour), Facilities: h})
+
+	db, err := read("dolomiti", "lifts.html")
+	if err != nil {
+		return err
+	}
+	d, err := scrape.ParseDolomiti(db)
+	if err != nil {
+		return err
+	}
+	store.Put(scrape.Snapshot{Resort: "dolomiti", Fetched: now.Add(-40 * time.Minute), Facilities: d})
+
+	vb, err := read("les3vallees", "lifts.html")
+	if err != nil {
+		return err
+	}
+	v, err := scrape.ParseLes3Vallees(vb)
+	if err != nil {
+		return err
+	}
+	store.Put(scrape.Snapshot{Resort: "les3vallees", Fetched: now.Add(-40 * time.Minute), Facilities: v})
 	return nil
 }

@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.0] - 2026-12-05
+
+### Added
+- Sellaronda (Dolomiti Superski): orange (clockwise) and green (counterclockwise) direction, every lift from the official Dolomiti Superski Sellaronda map 2026/27. Status from the Val Gardena open-lifts page, which covers all four Sellaronda valleys (dolomitisuperski.com blocks automated requests).
+- 3 Vallées Challenge: the official Les 3 Vallées itinerary for good skiers ("entre amis et bons skieurs"), lifts and pistes, status from les3vallees.com.
+- Length and vertical metres are optional: a route without official figures shows none.
+
+### Changed
+- Königstour: lifts and pistes now follow the yellow and orange Königstour lines on the official Hochkönig map (map.hochkoenig.at) instead of our own compilation. The orange route skis past the Wastlhöhe lift instead of riding it.
+
 ## [0.3.0] - 2026-12-05
 
 ### Added

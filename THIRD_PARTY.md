@@ -19,4 +19,4 @@ skiroutecheck uses the following third-party software, data and assets.
 
 ## Status data
 
-Lift and piste status is taken from the public websites of the resorts Ski Arlberg, Skicircus Saalbach Hinterglemm Leogang Fieberbrunn and Hochkönig. All rights to this content belong to the respective resorts. It is used for personal, informational purposes only. skiroutecheck is not affiliated with these resorts.
+Lift and piste status is taken from the public websites of the resorts Ski Arlberg, Skicircus Saalbach Hinterglemm Leogang Fieberbrunn, Hochkönig, Val Gardena (for the Sellaronda valleys of Dolomiti Superski) and Les 3 Vallées. Route definitions follow the resorts' official maps and itineraries (Hochkönig map, Dolomiti Superski Sellaronda map, Les 3 Vallées itinerary). All rights to this content belong to the respective resorts. It is used for personal, informational purposes only. skiroutecheck is not affiliated with these resorts.

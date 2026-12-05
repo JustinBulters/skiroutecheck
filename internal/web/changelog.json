@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.0.0",
+    "date": "2026-12-05",
+    "text": {
+      "nl": "Nieuw: de Sellaronda (beide richtingen) en de 3 Vallées Challenge. De Königstour volgt nu de officiële pistekaart, met pistes.",
+      "en": "New: the Sellaronda (both directions) and the 3 Vallées Challenge. The Königstour now follows the official piste map, pistes included.",
+      "de": "Neu: die Sellaronda (beide Richtungen) und die 3 Vallées Challenge. Die Königstour folgt jetzt dem offiziellen Pistenplan, mit Pisten."
+    }
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-05",
     "text": {

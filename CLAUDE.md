@@ -1,6 +1,6 @@
 # skiroutecheck
 
-One light, cookie-free status page that shows whether four ski circuits are fully skiable today:
+One light, cookie-free status page that shows whether six ski circuits are fully skiable today:
 
 | Route | Resort | Status source |
 |---|---|---|
@@ -8,6 +8,8 @@ One light, cookie-free status page that shows whether four ski circuits are full
 | Der Weisse Ring | Ski Arlberg | same as above |
 | The Challenge | Skicircus Saalbach Hinterglemm Leogang Fieberbrunn | saalbach.com live-info (server-rendered HTML) |
 | Königstour | Hochkönig | hochkoenig.at lift-und-pistenstatus (embedded JSON, ISO-8859-1) |
+| Sellaronda | Dolomiti Superski | valgardena.it open-lifts (server-rendered HTML, all four Sellaronda valleys; dolomitisuperski.com is behind a Cloudflare bot wall) |
+| 3 Vallées Challenge | Les 3 Vallées | les3vallees.com live (server-rendered HTML) |
 
 A route is **green** only when every required lift **and** piste is open, otherwise **red**.
 **Grey** means the data is more than 6 hours old.
@@ -37,7 +39,7 @@ The page is modelled on a lift-station lamp board and Austrian piste signage.
 ## Layout
 - `mockup/` — the approved static design mockup (reference only, not served).
 - `cmd/skiroutecheck/` — main program: env config, scheduler, HTTP server, `healthcheck` subcommand, `DEMO_DIR` fixture mode.
-- `internal/scrape/` — one scraper per resort (`arlberg.go`, `saalbach.go`, `hochkoenig.go`) plus pure `Parse*` functions; recorded fixtures in `testdata/`.
+- `internal/scrape/` — one scraper per resort (`arlberg.go`, `saalbach.go`, `hochkoenig.go`, `dolomiti.go`, `les3vallees.go`) plus pure `Parse*` functions; recorded fixtures in `testdata/`.
 - `internal/routes/data/` — `resorts.json` and `route-*.json` (embedded). Each route has variants; a variant is a list of steps; a step is open when ANY alternative is fully open; an alternative lists lifts/pistes that must ALL be open. Unknown JSON fields are rejected.
 - `internal/status/` — `Evaluate` (green/red/grey), `Match` (name matching, piste number fallback), `Store` (cache.json), `Scheduler`. `match_<resort>_test.go` guards that route names still exist in the resort fixtures.
 - `internal/web/` — handlers, `templates/`, `i18n/{nl,en,de}.json`, `static/` (app.css, app.js, map.js, leaflet/, fonts/, geo/), `changelog.json` (shown in the footer).
@@ -67,7 +69,9 @@ Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating re
 
 ## Known open items
 - Run of Fame follows the official Ski Arlberg RUN of FAME leaflet (winter 2025/26, press materials asset id 2372): north route 13 lifts + 20 pistes, south route 14 lifts + 16 pistes. We add the Riffelbahn I/II lift to the north start (needed to reach route 16 / piste 14), and treat 170/172 Madloch-Zug as either-or. Re-check the leaflet each season.
-- Königstour (Hochkönig) lift list is our own compilation: hochkoenig.at publishes no lift list, only "a free piste map at every ticket office" (checked Dec 2026). A photo of that paper map would settle it.
+- Königstour (Hochkönig) lifts and pistes are derived from the yellow/orange Königstour lines on the official interactive map (map.hochkoenig.at, data from `ski.hochkoenig.at/.../GetElements.api`, Dec 2026): items whose drawn geometry lies along the tour line, lifts only when the line runs bottom to top. Re-check each season.
 - The Challenge: 26 lift steps + pistes per lift from the official list (saalbach.com, fieberbrunn.com "Lifts & slopes", Dec 2026). Saalbach publishes pistes by number only, so those items have a number and no name (allowed for pistes). E1 appears twice in the official order (alone and as E1+E2); kept, counted once. The resort counts the challenge even if a single lift is closed; we still require everything open.
+- Sellaronda: lifts only, from the legend of the official DSS Sellaronda map 2026/27 (orange 16 lifts, green 18). Piz Setëur 2 (green) is not on valgardena.it and isn't checked. The map's «Senoner» is valgardena.it's "Plan de Gralba" ski lift (47). Scraped names are "<area>: <lift>" because numbers and names repeat across valleys. Default rule: green when one direction is open. Re-check the map each season.
+- 3 Vallées Challenge: Les 3 Vallées has no signposted circuit; this is its published expert itinerary (les3vallees.com "an itinerary to challenge your friends" + PDF "entre amis et bons skieurs"), without the optional couloirs. The order of Forêt/Bouc Blanc is inferred. French green pistes are shown as blue (lamp green carries status only). Scraped names are "<valley>: <name>"; feed spellings are odd (trailing dots, caps, "Cote Brune"), so items pin them in `match`. No map yet (Overpass was at capacity). The user chose this over the unofficial Snowplaza "Grand Tour" (Dec 2026).
 - Weisse Ring uses ski route 170 (172 is a separate route with the same name).
 - Arlberg `--warning` and Saalbach limited states count as not open. Saalbach "limited" labels are guessed (not seen in fixtures yet).

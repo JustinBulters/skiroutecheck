@@ -1,0 +1,655 @@
+{
+  "id": "les-3-vallees",
+  "name": "3 Vallées Challenge",
+  "resort": "les3vallees",
+  "order": 6,
+  "length_km": 0,
+  "vertical_m": 0,
+  "level": "black",
+  "duration": {
+    "nl": "1 dag",
+    "en": "1 day",
+    "de": "1 Tag"
+  },
+  "official_url": "https://www.les3vallees.com/en/experiences/an-itinerary-to-challenge-your-friends",
+  "map_url": "https://www.les3vallees.com/media/download/itineraires-3-vallees-entre-amis-et-bons-skieurs.pdf",
+  "note": {
+    "nl": "Er is geen bewegwijzerde 3 Vallées-ronde. Dit is de officiële route voor goede skiërs van Les 3 Vallées (\"entre amis et bons skieurs\"), zonder de optionele couloirs (Téléphone, Tournier). Groene pistes staan als blauw. Alleen voor ervaren skiërs.",
+    "en": "There's no signposted 3 Vallées circuit. This is Les 3 Vallées' official itinerary for good skiers (\"entre amis et bons skieurs\"), without the optional couloirs (Téléphone, Tournier). Green pistes are shown as blue. Expert skiers only.",
+    "de": "Eine beschilderte 3-Vallées-Runde gibt es nicht. Dies ist die offizielle Route von Les 3 Vallées für gute Skifahrer (\"entre amis et bons skieurs\"), ohne die optionalen Couloirs (Téléphone, Tournier). Grüne Pisten erscheinen blau. Nur für Könner."
+  },
+  "variants": [
+    {
+      "id": "main",
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Caron",
+                "match": [
+                  "Val Thorens - Orelle: Caron"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Cime Caron",
+                "match": [
+                  "Val Thorens - Orelle: Cime Caron"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Combe de Caron",
+                "level": "black",
+                "match": [
+                  "Val Thorens - Orelle: Combe de Caron"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Boismint",
+                "level": "red",
+                "match": [
+                  "Val Thorens - Orelle: Boismint"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Plan de l'Eau",
+                "level": "red",
+                "match": [
+                  "Val Thorens - Orelle: Plan de l'Eau"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Cumin Haut",
+                "level": "blue",
+                "match": [
+                  "Val Thorens - Orelle: Cumin Haut"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Cumin Bas",
+                "level": "blue",
+                "match": [
+                  "Les Menuires - Saint-Martin: Cumin Bas"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Pointe de la Masse",
+                "match": [
+                  "Les Menuires - Saint-Martin: POINTE DE LA MASSE"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Masse",
+                "level": "black",
+                "match": [
+                  "Les Menuires - Saint-Martin: Masse"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Fred Covili",
+                "level": "red",
+                "match": [
+                  "Les Menuires - Saint-Martin: Fred Covili"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Bouquetin",
+                "level": "blue",
+                "match": [
+                  "Les Menuires - Saint-Martin: Bouquetin"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Longet",
+                "level": "red",
+                "match": [
+                  "Les Menuires - Saint-Martin: Longet"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Masse",
+                "match": [
+                  "Les Menuires - Saint-Martin: MASSE"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Dame Blanche",
+                "level": "black",
+                "match": [
+                  "Les Menuires - Saint-Martin: Dame Blanche"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Vallons",
+                "level": "blue",
+                "match": [
+                  "Les Menuires - Saint-Martin: Vallons"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Roc 1",
+                "match": [
+                  "Les Menuires - Saint-Martin: ROC 1"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Roc 2",
+                "match": [
+                  "Les Menuires - Saint-Martin: ROC 2"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Grand Lac",
+                "level": "blue",
+                "match": [
+                  "Les Menuires - Saint-Martin: Grand Lac"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Teppes",
+                "match": [
+                  "Les Menuires - Saint-Martin: TEPPES"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Bartavelle",
+                "level": "black",
+                "match": [
+                  "Meribel Valley: Bartavelle"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Coqs",
+                "level": "red",
+                "match": [
+                  "Meribel Valley: Coqs"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Combe du Laitelet",
+                "level": "red",
+                "match": [
+                  "Meribel Valley: Combe du laitelet"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Truite",
+                "level": "blue",
+                "match": [
+                  "Meribel Valley: Truite"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Saulire Express 1",
+                "match": [
+                  "Meribel Valley: Saulire 1"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Blanchot",
+                "level": "blue",
+                "match": [
+                  "Meribel Valley: Blanchot"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Loze",
+                "match": [
+                  "Meribel Valley: Loze"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Dou des Lanches",
+                "level": "black",
+                "match": [
+                  "Courchevel Valley: Dou des Lanches"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Dou des Lanches",
+                "match": [
+                  "Courchevel Valley: Dou des Lanches."
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Loze Est",
+                "level": "blue",
+                "match": [
+                  "Courchevel Valley: Loze Est"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Eclipse",
+                "level": "black",
+                "match": [
+                  "Courchevel Valley: Eclipse"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Forêt",
+                "match": [
+                  "Courchevel Valley: Forêt"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Bouc Blanc",
+                "match": [
+                  "Courchevel Valley: Bouc Blanc."
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Folyères",
+                "level": "blue",
+                "match": [
+                  "Courchevel Valley: Folyères"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Petit Dou",
+                "level": "red",
+                "match": [
+                  "Courchevel Valley: Petit Dou"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Verdons",
+                "match": [
+                  "Courchevel Valley: Verdons."
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Saulire",
+                "match": [
+                  "Courchevel Valley: Saulire"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Grand Couloir",
+                "level": "black",
+                "match": [
+                  "Courchevel Valley: Grand Couloir"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Mauduit 1",
+                "level": "red",
+                "match": [
+                  "Meribel Valley: Mauduit - 1"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Mauduit 2",
+                "level": "red",
+                "match": [
+                  "Meribel Valley: Mauduit - 2"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Mauduit 3",
+                "level": "red",
+                "match": [
+                  "Meribel Valley: Mauduit - 3"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Tougnète 1",
+                "match": [
+                  "Meribel Valley: Tougnète 1"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Perdrix",
+                "level": "blue",
+                "match": [
+                  "Meribel Valley: Perdrix"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Plattières",
+                "match": [
+                  "Meribel Valley: Plattières"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Côte Brune",
+                "match": [
+                  "Meribel Valley: Cote Brune"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Pluviomètre",
+                "level": "blue",
+                "match": [
+                  "Val Thorens - Orelle: Pluviomètre"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Traversée du Montaulever",
+                "level": "blue",
+                "match": [
+                  "Val Thorens - Orelle: Traversée Montaulever VT"
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

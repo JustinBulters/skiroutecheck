@@ -1,0 +1,473 @@
+{
+  "id": "sellaronda",
+  "name": "Sellaronda",
+  "resort": "dolomiti",
+  "order": 5,
+  "length_km": 44,
+  "vertical_m": 0,
+  "level": "red",
+  "duration": {
+    "nl": "± 6 uur",
+    "en": "approx. 6 hours",
+    "de": "ca. 6 Stunden"
+  },
+  "official_url": "https://www.dolomitisuperski.com/en/experiences/winteractivities/ski-circuits/sellaronda",
+  "map_url": "https://www.dolomitisuperski.com/dam/jcr:5ee6268f-a09e-4046-a690-f673c77abda7/DSS_SellaRonda_2026-2027_web.pdf",
+  "geojson": "sellaronda.geojson",
+  "note": {
+    "nl": "Liften volgens de officiële Sellaronda-kaart van Dolomiti Superski (winter 2026/27), alleen liften. De Piz Setëur 2 (groene richting) staat niet in de live-status en wordt niet gecontroleerd. Start voor 10:00 en ben voor 15:30 over de laatste pas.",
+    "en": "Lifts follow the official Dolomiti Superski Sellaronda map (winter 2026/27), lifts only. The Piz Setëur 2 (green direction) isn't in the live status and isn't checked. Start before 10:00 and cross the last pass before 15:30.",
+    "de": "Lifte laut offizieller Sellaronda-Karte von Dolomiti Superski (Winter 2026/27), nur Lifte. Die Piz Setëur 2 (grüne Richtung) fehlt im Live-Status und wird nicht geprüft. Vor 10:00 Uhr starten und den letzten Pass vor 15:30 Uhr überqueren."
+  },
+  "variants": [
+    {
+      "id": "orange",
+      "label": {
+        "nl": "Oranje: met de klok mee",
+        "en": "Orange: clockwise",
+        "de": "Orange: im Uhrzeigersinn"
+      },
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Boè",
+                "match": [
+                  "Corvara: Boé"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Campolongo",
+                "match": [
+                  "Arabba: Campolongo"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Arabba Fly",
+                "match": [
+                  "Arabba: Arabba Fly"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Portados",
+                "match": [
+                  "Arabba: Portados"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Carpazza",
+                "match": [
+                  "Arabba: Carpazza"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Fodom",
+                "match": [
+                  "Arabba: Fodom"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Lezuo",
+                "match": [
+                  "Arabba: Lezuo"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Pradel - Salei",
+                "match": [
+                  "Campitello Col Rodella: Pradel - Salei"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Ciavazes - Grohmann",
+                "match": [
+                  "Campitello Col Rodella: Ciavazes - Grohmann"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Piz Seteur/Sole",
+                "match": [
+                  "Selva - Plan de Gralba: Piz Seteur/Sole"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Senoner",
+                "match": [
+                  "Selva - Plan de Gralba: Plan de Gralba"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Fungeia",
+                "match": [
+                  "Selva - Plan de Gralba: Fungeia"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Costabella",
+                "match": [
+                  "Selva - Dantercepies: Costabella"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Dantercepies I",
+                "match": [
+                  "Selva - Dantercepies: Dantercepies I"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Dantercepies II",
+                "match": [
+                  "Selva - Dantercepies: Dantercepies II"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Borest",
+                "match": [
+                  "Colfosco: Borest"
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "label": {
+        "nl": "Groen: tegen de klok in",
+        "en": "Green: counterclockwise",
+        "de": "Grün: gegen den Uhrzeigersinn"
+      },
+      "steps": [
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Borest",
+                "match": [
+                  "Colfosco: Borest"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Sodlisia",
+                "match": [
+                  "Colfosco: Sodlisia"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Plans",
+                "match": [
+                  "Colfosco: Plans"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Frara",
+                "match": [
+                  "Colfosco: Frara"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Val Setus",
+                "match": [
+                  "Selva - Dantercepies: Val Setus"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Cir",
+                "match": [
+                  "Selva - Dantercepies: Cir"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Ciampinoi",
+                "match": [
+                  "S. Cristina - Ciampinoi - Selva: Ciampinoi"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Piz Seteur 1",
+                "match": [
+                  "Selva - Plan de Gralba: Piz Seteur 1"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Città dei Sassi",
+                "match": [
+                  "Selva - Plan de Gralba: Città dei Sassi"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Sasso Levante",
+                "match": [
+                  "Selva - Passo Sella: Sasso Levante"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Pian Frataces - Gherdecia",
+                "match": [
+                  "Canazei - Belvedere: Pian Frataces - Gherdecia"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Sass Becè",
+                "match": [
+                  "Canazei - Belvedere: Sass Becé"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Alpenrose",
+                "match": [
+                  "Arabba: Alpenrose"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Arabba Fly",
+                "match": [
+                  "Arabba: Arabba Fly"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Burz",
+                "match": [
+                  "Arabba: Burz"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Le Pale",
+                "match": [
+                  "Arabba: Le Pale"
+                ]
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "lift",
+                "name": "Costoratta",
+                "match": [
+                  "Corvara: Costoratta"
+                ]
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

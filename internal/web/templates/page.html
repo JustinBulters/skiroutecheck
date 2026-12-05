@@ -103,7 +103,7 @@
       <h3 class="name">{{$r.Name}}</h3>
       <span class="sub">{{if $r.Sub.Name}}<b>{{$r.Sub.Name}}</b> {{if $r.Sub.More}}<span data-t="sub.more" data-a="{{$p.A "n" $r.Sub.More}}">{{$p.T "sub.more" "n" $r.Sub.More}}</span> {{end}}{{end}}<span data-t="{{$r.Sub.Key}}" data-a="{{$p.SA $r.Sub}}">{{$p.ST $r.Sub}}</span></span>
     </span>
-    <span class="figs"><strong data-num="{{$r.LengthKm}}">{{$r.LengthKm}}</strong> <span data-t="unit.km">{{$p.T "unit.km"}}</span><br><strong data-n="{{$r.VerticalM}}">{{$p.N $r.VerticalM}}</strong> <span data-t="unit.vert">{{$p.T "unit.vert"}}</span></span>
+    <span class="figs">{{if ne $r.LengthKm "0"}}<strong data-num="{{$r.LengthKm}}">{{$r.LengthKm}}</strong> <span data-t="unit.km">{{$p.T "unit.km"}}</span>{{end}}{{if and (ne $r.LengthKm "0") $r.VerticalM}}<br>{{end}}{{if $r.VerticalM}}<strong data-n="{{$r.VerticalM}}">{{$p.N $r.VerticalM}}</strong> <span data-t="unit.vert">{{$p.T "unit.vert"}}</span>{{end}}</span>
   </summary>
   <div class="body">
     <div class="main">
@@ -123,8 +123,8 @@
       {{end}}
     </div>
     <dl class="facts">
-      <div><dt data-t="facts.length">{{$p.T "facts.length"}}</dt><dd><span data-num="{{$r.LengthKm}}">{{$r.LengthKm}}</span> km</dd></div>
-      <div><dt data-t="facts.vertical">{{$p.T "facts.vertical"}}</dt><dd><span data-n="{{$r.VerticalM}}">{{$p.N $r.VerticalM}}</span> m</dd></div>
+      {{if ne $r.LengthKm "0"}}<div><dt data-t="facts.length">{{$p.T "facts.length"}}</dt><dd><span data-num="{{$r.LengthKm}}">{{$r.LengthKm}}</span> km</dd></div>{{end}}
+      {{if $r.VerticalM}}<div><dt data-t="facts.vertical">{{$p.T "facts.vertical"}}</dt><dd><span data-n="{{$r.VerticalM}}">{{$p.N $r.VerticalM}}</span> m</dd></div>{{end}}
       <div><dt data-t="facts.duration">{{$p.T "facts.duration"}}</dt><dd data-tx="{{$p.TXJ $r.Duration}}">{{$p.TX $r.Duration}}</dd></div>
       <div><dt data-t="facts.level">{{$p.T "facts.level"}}</dt><dd data-t="level.{{$r.Level}}">{{$p.T (print "level." $r.Level)}}</dd></div>
     </dl>

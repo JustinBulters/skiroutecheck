@@ -24,7 +24,7 @@ func TestLiveMatch(t *testing.T) {
 	}
 	client := scrape.NewClient("skiroutecheck-ci (+https://github.com/JustinBulters/skiroutecheck)")
 	snaps := map[string]*scrape.Snapshot{}
-	for _, sc := range []scrape.Scraper{scrape.Arlberg{}, scrape.Saalbach{}, scrape.Hochkoenig{}} {
+	for _, sc := range []scrape.Scraper{scrape.Arlberg{}, scrape.Saalbach{}, scrape.Hochkoenig{}, scrape.Dolomiti{}, scrape.Les3Vallees{}} {
 		ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 		snap, err := sc.Fetch(ctx, client)
 		cancel()

@@ -15,9 +15,9 @@
   "map_url": "https://map.hochkoenig.at/",
   "geojson": "koenigstour.geojson",
   "note": {
-    "nl": "Let op: de liftvolgorde is door ons samengesteld op basis van de pistekaart (alleen liften, geen pistes). Controleer het actuele routeverloop bij Hochkönig.",
-    "en": "Note: the lift sequence is our own compilation from the resort's piste map (lifts only, no pistes). Check the current route with Hochkönig.",
-    "de": "Hinweis: Die Lift-Reihenfolge haben wir selbst anhand des Pistenplans zusammengestellt (nur Lifte, keine Pisten). Aktuellen Streckenverlauf bitte beim Skigebiet prüfen."
+    "nl": "Liften en pistes volgen de gele en oranje Königstour-lijn op de officiële Hochkönig-pistekaart (map.hochkoenig.at).",
+    "en": "Lifts and pistes follow the yellow and orange Königstour line on the official Hochkönig piste map (map.hochkoenig.at).",
+    "de": "Lifte und Pisten folgen der gelben und orangen Königstour-Linie im offiziellen Hochkönig-Pistenplan (map.hochkoenig.at)."
   },
   "variants": [
     {
@@ -34,6 +34,18 @@
               {
                 "kind": "lift",
                 "name": "Natrunbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Sonnbergabfahrt",
+                "number": "9",
+                "level": "blue"
               }
             ]
           ]
@@ -62,8 +74,44 @@
           "any": [
             [
               {
+                "kind": "piste",
+                "name": "Familienabfahrt Aberg",
+                "number": "10",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Schwarzeckalmabfahrt",
+                "number": "19",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
                 "kind": "lift",
                 "name": "Sinalcobahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Gabühelabfahrt",
+                "number": "21",
+                "level": "red"
               }
             ]
           ]
@@ -82,6 +130,30 @@
           "any": [
             [
               {
+                "kind": "piste",
+                "name": "Skiweg Bürglalm-Zachhofalm",
+                "number": "14b",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Familienabfahrt Zachhofalm",
+                "number": "13",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
                 "kind": "lift",
                 "name": "Dacheggbahn"
               }
@@ -92,8 +164,44 @@
           "any": [
             [
               {
+                "kind": "piste",
+                "name": "Kings Corner",
+                "number": "4",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
                 "kind": "lift",
                 "name": "Fellersbachbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Fellersbachabfahrt",
+                "number": "3",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Easy Route",
+                "number": "1a",
+                "level": "blue"
               }
             ]
           ]
@@ -122,8 +230,32 @@
           "any": [
             [
               {
+                "kind": "piste",
+                "name": "Karbachalmabfahrt",
+                "number": "1",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
                 "kind": "lift",
                 "name": "Kings Cab"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Dacheggabfahrten",
+                "number": "11",
+                "level": "red"
               }
             ]
           ]
@@ -142,8 +274,22 @@
           "any": [
             [
               {
-                "kind": "lift",
-                "name": "Wastlhöhelift"
+                "kind": "piste",
+                "name": "Abfahrt Wastlhöhe",
+                "number": "14",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Bürglalmabfahrt",
+                "number": "14",
+                "level": "red"
               }
             ]
           ]
@@ -162,8 +308,32 @@
           "any": [
             [
               {
+                "kind": "piste",
+                "name": "Familienabfahrt Hinterthal",
+                "number": "29",
+                "level": "red"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
                 "kind": "lift",
                 "name": "Hochmaisbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Hintermoosabfahrt",
+                "number": "30",
+                "level": "red"
               }
             ]
           ]
@@ -182,8 +352,32 @@
           "any": [
             [
               {
+                "kind": "piste",
+                "name": "Familienabfahrt Aberg",
+                "number": "10",
+                "level": "blue"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
                 "kind": "lift",
                 "name": "Sonnbergbahn"
+              }
+            ]
+          ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Steilhangabfahrt",
+                "number": "5",
+                "level": "red"
               }
             ]
           ]

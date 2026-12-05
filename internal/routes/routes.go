@@ -57,8 +57,8 @@ type Route struct {
 	Name        string  `json:"name"`
 	Resort      string  `json:"resort"`
 	Order       int     `json:"order"`
-	LengthKm    float64 `json:"length_km"`
-	VerticalM   int     `json:"vertical_m"`
+	LengthKm    float64 `json:"length_km"`  // 0 = not published, hidden
+	VerticalM   int     `json:"vertical_m"` // 0 = not published, hidden
 	Duration    Text    `json:"duration"`
 	Level       string  `json:"level"` // blue, red, black
 	OfficialURL string  `json:"official_url"`

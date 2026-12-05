@@ -11,7 +11,7 @@ func TestLoadEmbedded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(c.Resorts) != 3 || len(c.Routes) != 4 {
+	if len(c.Resorts) != 5 || len(c.Routes) != 6 {
 		t.Fatalf("got %d resorts, %d routes", len(c.Resorts), len(c.Routes))
 	}
 	for i := 1; i < len(c.Routes); i++ {

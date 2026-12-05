@@ -13,29 +13,30 @@
 - [x] Run of Fame: official lift + piste list (both directions) from the Ski Arlberg leaflet
 - [x] The Challenge: official piste numbers per lift
 - [x] Monitoring: /healthz/data, weekly live check, repo rules, secret scanning, GitHub Releases
-- [ ] Check the Königstour lift list on the mountain / with the resort
+- [x] Königstour lifts + pistes from the official Hochkönig map (map.hochkoenig.at); the orange route skis past the Wastlhöhe lift, it doesn't ride it
+
+## v1.0.0 — six circuits
+- [x] Sellaronda (Dolomiti Superski): orange (clockwise) and green (counterclockwise), status via valgardena.it
+- [x] 3 Vallées Challenge: the official les3vallees.com expert itinerary
 
 ## Next
 - Map: "Kaart tonen" should show the map right away, without scrolling. Today it opens at the bottom of a long
   card, far below the button. Idea: put the map full width at the top of the open card (desktop), or right under
   the button with figures + buttons above the line diagram (mobile), and scroll it into view only if needed.
-- Königstour: official lift/piste list from the paper piste map (ticket offices); not published online
-- Trim the recorded fixtures to the status tables only
+- Trim the recorded fixtures to the status tables only (the new dolomiti and les3vallees fixtures already are)
+- Maps: les-3-vallees.geojson (none yet) and Königstour pistes, from OSM once Overpass has capacity
 
 ## To do (outside the code)
-- Uptime Kuma: HTTP monitor on the host's `:8089/healthz/data` (503 = stale data or an unmatched route item)
-- Photograph the Königstour paper piste map at a Hochkönig ticket office
-- Merge the local HAProxy snippet into the live config (bot deny, rate limit, health check)
+- [x] Uptime Kuma: HTTP monitor on the host's `:8089/healthz/data` (503 = stale data or an unmatched route item)
+- [x] Merge the local HAProxy snippet into the live config (bot deny, rate limit, health check)
 - December: check the "live check" workflow still runs; GitHub disables it after 60 days without repo activity
 
 ## Ideas for later
 - More routes (each needs a new resort scraper; check that a live lift-status page exists first):
-  - Sella Ronda (Dolomiti Superski): orange and green direction, fits the two-variant model
   - Zillertal Ski Safari / Zillertal Arena circuit
   - SkiWelt Ski Safari (Wilder Kaiser–Brixental)
   - Kitzbühel Ski Safari
   - Ischgl–Samnaun Silvretta circuit / Smuggler's Route to Samnaun
-  - 3 Vallées Grand Tour (official route definition less clear-cut)
   - Zermatt–Cervinia crossing (Matterhorn Ski Paradise, two countries)
 - Show the time each lift closes, and warn when the last connecting lift (e.g. the Auenfeldjet) closes soon
 - Per-route "partial" view: which part of the circuit is still skiable

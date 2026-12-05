@@ -69,7 +69,7 @@
   "stale.note.nonext": "{resort} gaf om {time} voor het laatst antwoord.",
   "stale.never.nonext": "We hebben nog geen gegevens van {resort}.",
 
-  "footer.sources": "Status van de websites van Ski Arlberg, Saalbach en Hochkönig, elke 2 uur opgehaald. Geen garantie: kijk bij twijfel op de site van de resort.",
+  "footer.sources": "Status van de websites van Ski Arlberg, Saalbach, Hochkönig, Val Gardena (Sellaronda) en Les 3 Vallées, elke 2 uur opgehaald. Geen garantie: kijk bij twijfel op de site van de resort.",
   "footer.map": "Kaart © OpenStreetMap-bijdragers, OpenTopoMap (CC-BY-SA), OpenSnowMap.",
   "footer.version": "Versie",
   "footer.history": "Versiegeschiedenis",

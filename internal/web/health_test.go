@@ -35,6 +35,8 @@ func fixtureServer(t *testing.T, now, fetched time.Time) *Server {
 	st.Put(scrape.Snapshot{Resort: "arlberg", Fetched: fetched, Facilities: arl})
 	st.Put(scrape.Snapshot{Resort: "saalbach", Fetched: fetched, Facilities: must(scrape.ParseSaalbach(read("saalbach/lifts.html")))})
 	st.Put(scrape.Snapshot{Resort: "hochkoenig", Fetched: fetched, Facilities: must(scrape.ParseHochkoenig(read("hochkoenig/status.html")))})
+	st.Put(scrape.Snapshot{Resort: "dolomiti", Fetched: fetched, Facilities: must(scrape.ParseDolomiti(read("dolomiti/lifts.html")))})
+	st.Put(scrape.Snapshot{Resort: "les3vallees", Fetched: fetched, Facilities: must(scrape.ParseLes3Vallees(read("les3vallees/lifts.html")))})
 	cat, err := routes.Load()
 	if err != nil {
 		t.Fatal(err)

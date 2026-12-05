@@ -19,5 +19,19 @@
     "short_name": "Hochkönig",
     "status_url": "https://www.hochkoenig.at/de/winter/skigebiet/lift-und-pistenstatus.html",
     "order": 3
+  },
+  {
+    "id": "dolomiti",
+    "name": "Dolomiti Superski (Sellaronda)",
+    "short_name": "Dolomiti Superski",
+    "status_url": "https://www.valgardena.it/en/winter-holidays-dolomites/slopes-ski-lifts/open-lifts/",
+    "order": 4
+  },
+  {
+    "id": "les3vallees",
+    "name": "Les 3 Vallées",
+    "short_name": "Les 3 Vallées",
+    "status_url": "https://www.les3vallees.com/en/live/lifts-and-trails-opening",
+    "order": 5
   }
 ]
