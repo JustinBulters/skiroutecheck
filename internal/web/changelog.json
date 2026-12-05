@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.1.1",
+    "date": "2026-12-05",
+    "text": {
+      "nl": "Zwarte piste is in donkere modus weer zwart.",
+      "en": "Black pistes are black again in dark mode.",
+      "de": "Schwarze Pisten sind im dunklen Modus wieder schwarz."
+    }
+  },
+  {
     "version": "0.1.0",
     "date": "2026-12-05",
     "text": {

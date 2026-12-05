@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.1] - 2026-12-05
+
+### Fixed
+- Dark mode: the black piste marker was drawn light grey; it is now black with a light rim.
+- CI: Trivy action tag, gitleaks permission on pull requests, actions moved to Node 24.
+
+### Changed
+- Compose example: no CPU limit (not supported on some NAS kernels).
+
 ## [0.1.0] - 2026-12-05
 
 First release.

@@ -17,6 +17,7 @@
   --p-blue: #2160b6;
   --p-red: #c8202f;
   --p-black: #15191d;
+  --p-black-edge: var(--paper);
   --p-route: #e8891c;
   --focus: #2160b6;
   --lamp-ring: 22%;
@@ -26,14 +27,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0d1721; --paper: #13212e; --ink: #e3eaef; --muted: #8e9fad; --rule: #223444;
     --go: #3fd884; --stop: #ff5263; --stale: #6d7b87;
-    --p-blue: #4f8ee8; --p-red: #ef4453; --p-black: #c9d2d8; --p-route: #f3a03c;
+    --p-blue: #4f8ee8; --p-red: #ef4453; --p-black: #05080b; --p-black-edge: #c9d2d8; --p-route: #f3a03c;
     --focus: #8fb8f0; --lamp-ring: 30%; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0d1721; --paper: #13212e; --ink: #e3eaef; --muted: #8e9fad; --rule: #223444;
   --go: #3fd884; --stop: #ff5263; --stale: #6d7b87;
-  --p-blue: #4f8ee8; --p-red: #ef4453; --p-black: #c9d2d8; --p-route: #f3a03c;
+  --p-blue: #4f8ee8; --p-red: #ef4453; --p-black: #05080b; --p-black-edge: #c9d2d8; --p-route: #f3a03c;
   --focus: #8fb8f0; --lamp-ring: 30%; color-scheme: dark;
 }
 
@@ -167,8 +168,9 @@ ol.line li.piste .what { color: var(--muted); font-size: 15px; }
   font: 700 13px/26px "Barlow Condensed", sans-serif; text-align: center; letter-spacing: -.01em;
   border: 2px solid var(--paper); box-sizing: content-box;
 }
-:root[data-theme="dark"] li.black .disc { color: #0d1721; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) li.black .disc { color: #0d1721; } }
+/* black stays black in dark mode; a light rim keeps it visible, like the white edge on a real piste sign */
+li.black .disc { border-color: var(--p-black-edge); }
+ol.line li.black.piste::before { box-shadow: 0 0 0 1px var(--p-black-edge); }
 li.route-s .disc { border-radius: 3px; transform: rotate(45deg); width: 20px; height: 20px; }
 li.route-s .disc span { display: block; transform: rotate(-45deg); line-height: 20px; }
 li.blue { --pc: var(--p-blue); } li.red { --pc: var(--p-red); } li.black { --pc: var(--p-black); } li.route-s { --pc: var(--p-route); }
