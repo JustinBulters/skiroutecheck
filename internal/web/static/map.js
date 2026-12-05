@@ -44,7 +44,13 @@ window.skiMap = function (el, url, level) {
         return { color: pc[p.level] || pc[level] || pc.route, weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round' };
       },
       onEachFeature: function (f, l) {
-        if (f.properties && f.properties.name) l.bindTooltip(f.properties.name, { sticky: true });
+        // Names come from OpenStreetMap: pass a text node, never an HTML string.
+        var n = f.properties && f.properties.name;
+        if (typeof n === 'string' && n) {
+          var span = document.createElement('span');
+          span.textContent = n;
+          l.bindTooltip(span, { sticky: true });
+        }
       }
     }).addTo(map);
 

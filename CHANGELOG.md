@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The scraper only follows HTTPS redirects that stay on the resort's own site, and refuses to connect to private, loopback, link-local and other non-public addresses.
 - The page is rendered and compressed at most once every 30 seconds per language instead of on every request, and nothing is compressed per request any more.
 - Optional `HEALTH_TOKEN`: when set, `/healthz/data` needs a matching `X-Health-Token` header and answers 404 otherwise. The HAProxy example can also limit it to the monitor's IP.
+- Map tooltips show OpenStreetMap names as plain text, never as HTML.
 
 ## [1.1.0] - 2026-12-05
 
