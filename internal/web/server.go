@@ -10,12 +10,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"html/template"
+	"io"
 	"io/fs"
 	"log/slog"
 	"mime"
 	"net/http"
 	"path"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -118,6 +120,10 @@ func New(cfg Config) (*Server, error) {
 		return nil, err
 	}
 	s.addAsset("i18n.json", tr.json)
+	if v == "dev" {
+		// Assets are cached as immutable; without a release version, key the URL on their content.
+		s.staticPrefix = "/static/dev-" + s.assetsHash() + "/"
+	}
 
 	sum := sha256.Sum256([]byte(headScript))
 	s.csp = strings.Join([]string{
@@ -148,6 +154,20 @@ func (s *Server) loadStatic() error {
 		s.addAsset(strings.TrimPrefix(p, "static/"), b)
 		return nil
 	})
+}
+
+// assetsHash is a short digest over every static asset, stable across runs.
+func (s *Server) assetsHash() string {
+	names := make([]string, 0, len(s.static))
+	for n := range s.static {
+		names = append(names, n)
+	}
+	sort.Strings(names)
+	h := sha256.New()
+	for _, n := range names {
+		_, _ = io.WriteString(h, n+"\x00"+s.static[n].etag+"\n")
+	}
+	return hex.EncodeToString(h.Sum(nil)[:4])
 }
 
 func (s *Server) addAsset(name string, b []byte) {

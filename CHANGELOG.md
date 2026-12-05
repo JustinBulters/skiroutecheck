@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Route maps for The Challenge, Königstour and Sellaronda now draw the pistes between the lifts, so the whole circuit reads as one line. Piste lines come from OpenStreetMap (ODbL, via Overpass, December 2026), picked along the official piste numbers where the route lists them.
+
+### Changed
+- Opening a map scrolls it into view when it would otherwise open below the screen.
+- The route stands out on the map: white casing under thicker route lines, a muted base map and a fainter piste overlay. Lifts on the map stay dark in dark mode.
+- Development builds put a content hash in the static URL (`/static/dev-<hash>/`), so browsers pick up changed assets.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added

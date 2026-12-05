@@ -24,7 +24,8 @@
   card, far below the button. Idea: put the map full width at the top of the open card (desktop), or right under
   the button with figures + buttons above the line diagram (mobile), and scroll it into view only if needed.
 - Trim the recorded fixtures to the status tables only (the new dolomiti and les3vallees fixtures already are)
-- Maps: les-3-vallees.geojson (none yet) and Königstour pistes, from OSM once Overpass has capacity
+- Maps: les-3-vallees.geojson (none yet), from OSM. Pistes for The Challenge, Königstour and Sellaronda were added
+  from OSM (Dec 2026; lz4.overpass-api.de answered when the main instance was full)
 
 ## To do (outside the code)
 - [x] Uptime Kuma: HTTP monitor on the host's `:8089/healthz/data` (503 = stale data or an unmatched route item)

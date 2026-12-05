@@ -98,6 +98,12 @@
     return leaflet;
   }
 
+  // Bring a just-opened map into view; moves only when it is (partly) off-screen.
+  function revealMap(box) {
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
+  }
+
   function toggleMap(btn) {
     var body = btn.closest('.body');
     var box = body && body.querySelector('.map');
@@ -111,6 +117,7 @@
     }
     box.hidden = false;
     if (label) { label.setAttribute('data-t', 'btn.maphide'); if (dict) label.textContent = t(dict, 'btn.maphide'); }
+    revealMap(box);
     if (box.getAttribute('data-ready')) return;
     box.setAttribute('data-ready', '1');
     loadDicts().catch(function () {}).then(function () {

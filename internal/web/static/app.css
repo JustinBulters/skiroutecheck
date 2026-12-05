@@ -299,7 +299,8 @@ h4.variant .lamp { margin: 0 3px; }
 .lamp.pair i.stop { --c: var(--stop); }
 .lamp.pair i.stale { --c: var(--stale); }
 ul.lifts li .state.closed { margin-left: auto; font-size: 13.5px; }
-.map { display: block; margin-top: 14px; border: 1px solid var(--rule); border-radius: 8px; padding: 0; height: 320px; background: var(--bg); overflow: hidden; }
+.map { display: block; scroll-margin: 16px; margin-top: 14px; border: 1px solid var(--rule); border-radius: 8px; padding: 0; height: 320px; background: var(--bg); overflow: hidden; }
+.map .map-base { filter: saturate(.35) brightness(1.06) contrast(.9); }
 .map .msg { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 14px; }
 .map-approx { color: var(--muted); font-size: 13px; margin: 6px 0 0; grid-column: 1 / -1; }
 footer time { font-variant-numeric: tabular-nums; }
