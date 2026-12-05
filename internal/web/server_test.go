@@ -148,3 +148,49 @@ func TestPageWeight(t *testing.T) {
 		t.Errorf("gzipped page is %d bytes, budget is 20 KB", n)
 	}
 }
+
+func TestPageCache(t *testing.T) {
+	s := newTestServer(t)
+	now := time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)
+	s.now = func() time.Time { return now }
+	h := s.Handler()
+	de := map[string]string{"Accept-Language": "de", "Accept-Encoding": "gzip"}
+
+	r1 := get(t, h, "/", de)
+	r2 := get(t, h, "/", de)
+	if r1.Code != 200 || r2.Code != 200 {
+		t.Fatalf("status %d %d", r1.Code, r2.Code)
+	}
+	if r1.Header().Get("ETag") != r2.Header().Get("ETag") || r1.Body.String() != r2.Body.String() {
+		t.Error("cached responses differ")
+	}
+	if r1.Header().Get("Content-Encoding") != "gzip" {
+		t.Error("page not served gzipped")
+	}
+	if n := s.renders.Load(); n != 1 {
+		t.Fatalf("renders = %d, want 1 within the TTL", n)
+	}
+
+	// Another language is a separate entry.
+	if body := get(t, h, "/", map[string]string{"Accept-Language": "nl"}).Body.String(); !strings.Contains(body, `lang="nl"`) {
+		t.Error("nl request served another language")
+	}
+	if n := s.renders.Load(); n != 2 {
+		t.Fatalf("renders = %d, want 2 after a second language", n)
+	}
+
+	// 304 still works from the cache.
+	if rr := get(t, h, "/", map[string]string{"Accept-Language": "de", "If-None-Match": r1.Header().Get("ETag")}); rr.Code != http.StatusNotModified {
+		t.Errorf("revalidation: %d", rr.Code)
+	}
+	if n := s.renders.Load(); n != 2 {
+		t.Fatalf("renders = %d, want 2", n)
+	}
+
+	// Past the TTL the page is rendered again.
+	now = now.Add(pageTTL)
+	get(t, h, "/", de)
+	if n := s.renders.Load(); n != 3 {
+		t.Fatalf("renders = %d, want 3 after the TTL", n)
+	}
+}

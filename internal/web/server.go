@@ -19,6 +19,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/JustinBulters/skiroutecheck/internal/routes"
@@ -79,6 +81,22 @@ type Server struct {
 	staticPrefix string
 	csp          string
 	history      []release
+
+	// Rendered page per language, so a burst of requests costs one render
+	// and one gzip per pageTTL instead of one per request.
+	pcMu    sync.Mutex
+	pc      map[string]*cachedPage
+	renders atomic.Int64 // pages rendered; for tests
+}
+
+// pageTTL is how long a rendered page is reused. Data changes every few
+// hours; the page clock only needs to be roughly right.
+const pageTTL = 30 * time.Second
+
+type cachedPage struct {
+	until    time.Time
+	body, gz []byte
+	etag     string
 }
 
 type asset struct {
@@ -98,7 +116,7 @@ func New(cfg Config) (*Server, error) {
 	s := &Server{
 		cat: cfg.Catalog, store: cfg.Store, version: cfg.Version, loc: cfg.Loc,
 		season: cfg.Season, log: cfg.Log, now: cfg.Now, tr: tr,
-		static: map[string]*asset{},
+		static: map[string]*asset{}, pc: map[string]*cachedPage{},
 	}
 	if s.now == nil {
 		s.now = time.Now
@@ -248,10 +266,8 @@ func (s *Server) secure(next http.Handler) http.Handler {
 func (s *Server) lang(r *http.Request) string { return negotiate(r.Header.Get("Accept-Language")) }
 
 func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
-	lang := s.lang(r)
-	p := s.buildPage(lang, s.now())
-	var buf bytes.Buffer
-	if err := s.tmpl.ExecuteTemplate(&buf, "page.html", p); err != nil {
+	cp, err := s.cachedPage(s.lang(r))
+	if err != nil {
 		s.log.Error("render", "err", err)
 		s.renderError(w, r, http.StatusInternalServerError)
 		return
@@ -260,14 +276,38 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 	h.Set("Content-Type", "text/html; charset=utf-8")
 	h.Set("Cache-Control", "no-cache")
 	h.Set("Vary", "Accept-Language, Accept-Encoding")
-	sum := sha256.Sum256(buf.Bytes())
-	etag := `W/"` + hex.EncodeToString(sum[:8]) + `"`
-	h.Set("ETag", etag)
-	if match(r.Header.Get("If-None-Match"), etag) {
+	h.Set("ETag", cp.etag)
+	if match(r.Header.Get("If-None-Match"), cp.etag) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	s.write(w, r, buf.Bytes(), nil)
+	s.write(w, r, cp.body, cp.gz)
+}
+
+// cachedPage returns the rendered page for lang, rendering it at most once
+// per pageTTL. Rendering happens under the lock, so concurrent requests for
+// an expired page wait for one render instead of each doing their own.
+func (s *Server) cachedPage(lang string) (*cachedPage, error) {
+	now := s.now()
+	s.pcMu.Lock()
+	defer s.pcMu.Unlock()
+	if cp := s.pc[lang]; cp != nil && now.Before(cp.until) {
+		return cp, nil
+	}
+	s.renders.Add(1)
+	var buf bytes.Buffer
+	if err := s.tmpl.ExecuteTemplate(&buf, "page.html", s.buildPage(lang, now)); err != nil {
+		return nil, err
+	}
+	sum := sha256.Sum256(buf.Bytes())
+	cp := &cachedPage{
+		until: now.Add(pageTTL),
+		body:  buf.Bytes(),
+		gz:    gz(buf.Bytes()),
+		etag:  `W/"` + hex.EncodeToString(sum[:8]) + `"`,
+	}
+	s.pc[lang] = cp
+	return cp, nil
 }
 
 func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
@@ -288,12 +328,11 @@ func (s *Server) handleStatic(w http.ResponseWriter, r *http.Request) {
 	s.write(w, r, a.body, a.gz)
 }
 
-// write sends body, gzip-compressed when the client accepts it.
+// write sends body, or its precompressed gzip form pre when there is one and
+// the client accepts it. Nothing is compressed per request: pages are
+// compressed once per pageTTL, static assets once at start-up.
 func (s *Server) write(w http.ResponseWriter, r *http.Request, body, pre []byte) {
-	if acceptsGzip(r) && len(body) > 512 {
-		if pre == nil {
-			pre = gz(body)
-		}
+	if pre != nil && acceptsGzip(r) && len(body) > 512 {
 		w.Header().Set("Content-Encoding", "gzip")
 		body = pre
 	}

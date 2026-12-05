@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Security
 - The scraper only follows HTTPS redirects that stay on the resort's own site, and refuses to connect to private, loopback, link-local and other non-public addresses.
+- The page is rendered and compressed at most once every 30 seconds per language instead of on every request, and nothing is compressed per request any more.
 
 ## [1.1.0] - 2026-12-05
 
