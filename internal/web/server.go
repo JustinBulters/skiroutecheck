@@ -242,7 +242,56 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /favicon.ico", s.handleFavicon)
 	mux.HandleFunc("GET "+s.staticPrefix+"{file...}", s.handleStatic)
 	mux.HandleFunc("/", s.handleNotFound)
-	return s.secure(mux)
+	return s.accessLog(s.secure(mux))
+}
+
+// statusWriter records the status code a handler sends.
+type statusWriter struct {
+	http.ResponseWriter
+	status int
+}
+
+func (w *statusWriter) WriteHeader(code int) {
+	if w.status == 0 {
+		w.status = code
+	}
+	w.ResponseWriter.WriteHeader(code)
+}
+
+func (w *statusWriter) Write(b []byte) (int, error) {
+	if w.status == 0 {
+		w.status = http.StatusOK
+	}
+	return w.ResponseWriter.Write(b)
+}
+
+func (w *statusWriter) Unwrap() http.ResponseWriter { return w.ResponseWriter }
+
+// accessLog logs failed requests (status >= 400) only. It never logs the
+// client IP: that is personal data, and behind the proxy it is the proxy's.
+func (s *Server) accessLog(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		start := time.Now()
+		sw := &statusWriter{ResponseWriter: w}
+		next.ServeHTTP(sw, r)
+		if sw.status >= 400 {
+			s.log.Warn("http",
+				"method", clip(r.Method, 16),
+				"path", clip(r.URL.Path, 200),
+				"status", sw.status,
+				"dur_ms", time.Since(start).Milliseconds(),
+				"ua", clip(r.UserAgent(), 200),
+			)
+		}
+	})
+}
+
+// clip shortens client-supplied values so they cannot flood the log.
+func clip(v string, n int) string {
+	if len(v) <= n {
+		return v
+	}
+	return strings.ToValidUTF8(v[:n], "") + "…"
 }
 
 func (s *Server) secure(next http.Handler) http.Handler {

@@ -1,6 +1,7 @@
 package web
 
 import (
+	"bytes"
 	"io"
 	"log/slog"
 	"net/http"
@@ -192,5 +193,42 @@ func TestPageCache(t *testing.T) {
 	get(t, h, "/", de)
 	if n := s.renders.Load(); n != 3 {
 		t.Fatalf("renders = %d, want 3 after the TTL", n)
+	}
+}
+
+func TestAccessLog(t *testing.T) {
+	s := newTestServer(t)
+	var buf bytes.Buffer
+	s.log = slog.New(slog.NewTextHandler(&buf, nil))
+	h := s.Handler()
+
+	get(t, h, "/", nil)
+	get(t, h, s.staticPrefix+"app.css", nil)
+	if buf.Len() != 0 {
+		t.Fatalf("successful requests were logged:\n%s", buf.String())
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/", nil)
+	req.Header.Set("User-Agent", "test-agent")
+	req.RemoteAddr = "203.0.113.7:1234"
+	h.ServeHTTP(httptest.NewRecorder(), req)
+	out := buf.String()
+	if n := strings.Count(out, "\n"); n != 1 {
+		t.Fatalf("want 1 log line, got %d:\n%s", n, out)
+	}
+	for _, want := range []string{"msg=http", "method=POST", "path=/", "status=405", "dur_ms=", "ua=test-agent"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("log line lacks %q: %s", want, out)
+		}
+	}
+	if strings.Contains(out, "203.0.113.7") {
+		t.Error("client IP was logged")
+	}
+
+	buf.Reset()
+	get(t, h, "/nope", nil)
+	get(t, h, "/", map[string]string{"User-Agent": "GPTBot/1.2"})
+	if !strings.Contains(buf.String(), "status=404") || !strings.Contains(buf.String(), "status=403") {
+		t.Errorf("404/403 not logged:\n%s", buf.String())
 	}
 }

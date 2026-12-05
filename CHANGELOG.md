@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is rendered and compressed at most once every 30 seconds per language instead of on every request, and nothing is compressed per request any more.
 - Optional `HEALTH_TOKEN`: when set, `/healthz/data` needs a matching `X-Health-Token` header and answers 404 otherwise. The HAProxy example can also limit it to the monitor's IP.
 - Map tooltips show OpenStreetMap names as plain text, never as HTML.
+- Failed requests (403, 404, 405, 5xx) are logged with method, path, status, duration and user agent. Client IP addresses are never logged.
 
 ## [1.1.0] - 2026-12-05
 
