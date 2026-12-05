@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-05
+
+### Added
+- The Challenge: the pistes per lift from the official list (saalbach.com / fieberbrunn.com). Saalbach lists pistes by number only; route items may now be a piste number without a name.
+- `/healthz/data` for uptime monitors: 503 in season when a resort's data is stale or a route item no longer matches the resort's site.
+- Weekly CI job that checks every route against the live resort sites (December to April).
+- A GitHub Release for every version tag, with its changelog entry.
+- Tests for route loading/validation, the `SEASON` setting, and that CHANGELOG.md and the footer history list the same versions.
+
+### Changed
+- Repository rules: `main` cannot be force-pushed or deleted; release tags can only be created by an admin and cannot be moved or deleted.
+
 ## [0.2.0] - 2026-12-05
 
 ### Changed

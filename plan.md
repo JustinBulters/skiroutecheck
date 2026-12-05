@@ -11,10 +11,12 @@
 - [x] Pin GitHub Actions, CI tools and base images by digest/version (Dependabot keeps them current)
 - [x] Publish the image to GHCR from CI on version tags (multi-arch), NAS pulls instead of builds
 - [x] Run of Fame: official lift + piste list (both directions) from the Ski Arlberg leaflet
+- [x] The Challenge: official piste numbers per lift
+- [x] Monitoring: /healthz/data, weekly live check, repo rules, secret scanning, GitHub Releases
 - [ ] Check the Königstour lift list on the mountain / with the resort
 
 ## Next
-- Add piste lists for The Challenge and the Königstour
+- Königstour: official lift/piste list from the paper piste map (ticket offices); not published online
 - Trim the recorded fixtures to the status tables only
 
 ## Ideas for later

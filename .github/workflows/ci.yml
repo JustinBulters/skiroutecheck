@@ -64,7 +64,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [test, image]
     permissions:
-      contents: read
+      contents: write       # create the GitHub Release for the tag
       packages: write       # push to ghcr.io with the workflow's own token
       id-token: write       # sign the build provenance (Sigstore)
       attestations: write
@@ -111,3 +111,11 @@ jobs:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.push.outputs.digest }}
           push-to-registry: true
+      - name: GitHub Release with the changelog entry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v v="$ver" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          test -s notes.md || echo "See CHANGELOG.md." > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

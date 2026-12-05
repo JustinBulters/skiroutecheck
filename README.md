@@ -55,7 +55,7 @@ The program reads these environment variables. All of them are optional.
 
 ## Run with Docker
 
-CI publishes a multi-arch image (linux/amd64, linux/arm64) to `ghcr.io/justinbulters/skiroutecheck` for every version tag, after the tests and the Trivy scan pass. Tags: `latest`, `0.1`, `0.1.2`.
+CI publishes a multi-arch image (linux/amd64, linux/arm64) to `ghcr.io/justinbulters/skiroutecheck` for every version tag, after the tests and the Trivy scan pass. Tags: `latest`, `x.y` and `x.y.z` (for example `0.3` and `0.3.0`). Each version tag also gets a GitHub Release with its changelog entry.
 
 ```sh
 cp compose.example.yml compose.yml
@@ -68,6 +68,14 @@ To build from source instead, swap the `image:` line for the commented `build:` 
 The example compose file publishes the container's port 8080 on host port 8089, and mounts a volume for `/data`. The container image is distroless, runs as a non-root user, and has a read-only root filesystem.
 
 The service speaks plain HTTP. Put it behind a reverse proxy that terminates TLS. An example HAProxy configuration is in `deploy/haproxy.example.cfg`. Use your own domain in place of `skiroutecheck.example.com`.
+
+The image tag `latest` always points at the newest release, so an updater such as Watchtower can keep the container current.
+
+### Monitoring
+
+- `/healthz` answers `ok` while the server runs. Use it for Docker and the reverse proxy.
+- `/healthz/data` is for an uptime monitor such as Uptime Kuma. In season it returns `503` with the reason when a resort's data is more than 6 hours old (`stale arlberg`), or when a route's lift or piste no longer appears on the resort's site (`unmatched the-challenge: 212`), which usually means it was renamed. Off-season it always returns `ok`.
+- A weekly GitHub Actions job (`live check`, Mondays from December to April) fetches the three resort sites and runs the same name check, so a renamed lift fails a CI run and GitHub notifies you.
 
 ## Adding a route
 

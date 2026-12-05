@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-05",
+    "text": {
+      "nl": "The Challenge toont nu ook alle pistes volgens de officiële lijst.",
+      "en": "The Challenge now also shows every piste from the official list.",
+      "de": "The Challenge zeigt jetzt auch alle Pisten laut offizieller Liste."
+    }
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-05",
     "text": {

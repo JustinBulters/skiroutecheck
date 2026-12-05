@@ -61,10 +61,13 @@ Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating re
 - Outside 08:00–17:00 Vienna time the page adds a note that the lifts are closed for the day; lights keep today's last status.
 - Off-season (`SEASON`, default 11-20..04-30) shows a "season closed" message and skips fetching.
 - Visitor IPs are not logged.
+- `/healthz` = process alive (Docker, HAProxy). `/healthz/data` = 503 in season when data is >6 h old or a route item no longer matches (for Uptime Kuma). Both bypass the bot block.
+- Weekly `live check` workflow (Mon, Dec–Apr) runs `TestLiveMatch` (`SKIROUTECHECK_LIVE=1`) against the real resort sites. GitHub disables scheduled workflows after 60 days without repo activity; re-enable it in the Actions tab if needed.
+- Repo rules: `main` can't be force-pushed or deleted; `v*` tags can only be created by an admin and never moved or deleted (a tag is production within an hour via the `latest` image). Secret scanning + push protection are on.
 
 ## Known open items
 - Run of Fame follows the official Ski Arlberg RUN of FAME leaflet (winter 2025/26, press materials asset id 2372): north route 13 lifts + 20 pistes, south route 14 lifts + 16 pistes. We add the Riffelbahn I/II lift to the north start (needed to reach route 16 / piste 14), and treat 170/172 Madloch-Zug as either-or. Re-check the leaflet each season.
-- Königstour (Hochkönig) lift list is our own compilation (no official list found); the route carries a `note` saying so.
-- The Challenge is lifts only (no documented piste list). E1 appears twice in the official order (alone and as E1+E2); kept, counted once.
+- Königstour (Hochkönig) lift list is our own compilation: hochkoenig.at publishes no lift list, only "a free piste map at every ticket office" (checked Dec 2026). A photo of that paper map would settle it.
+- The Challenge: 26 lift steps + pistes per lift from the official list (saalbach.com, fieberbrunn.com "Lifts & slopes", Dec 2026). Saalbach publishes pistes by number only, so those items have a number and no name (allowed for pistes). E1 appears twice in the official order (alone and as E1+E2); kept, counted once. The resort counts the challenge even if a single lift is closed; we still require everything open.
 - Weisse Ring uses ski route 170 (172 is a separate route with the same name).
 - Arlberg `--warning` and Saalbach limited states count as not open. Saalbach "limited" labels are guessed (not seen in fixtures yet).

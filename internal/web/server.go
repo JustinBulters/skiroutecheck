@@ -192,6 +192,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /{$}", s.handlePage)
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /healthz", s.handleHealth)
+	mux.HandleFunc("GET /healthz/data", s.handleDataHealth)
 	mux.HandleFunc("GET /favicon.ico", s.handleFavicon)
 	mux.HandleFunc("GET "+s.staticPrefix+"{file...}", s.handleStatic)
 	mux.HandleFunc("/", s.handleNotFound)
@@ -216,7 +217,7 @@ func (s *Server) secure(next http.Handler) http.Handler {
 			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
-		if r.URL.Path != "/robots.txt" && r.URL.Path != "/healthz" && botUA.MatchString(r.UserAgent()) {
+		if r.URL.Path != "/robots.txt" && r.URL.Path != "/healthz" && r.URL.Path != "/healthz/data" && botUA.MatchString(r.UserAgent()) {
 			http.Error(w, "forbidden", http.StatusForbidden)
 			return
 		}
@@ -346,6 +347,42 @@ func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write([]byte("ok"))
+}
+
+// handleDataHealth is for monitoring (e.g. Uptime Kuma), separate from /healthz
+// so stale upstream data never takes the site itself out of a load balancer.
+// 503 when, in season, a resort's data is stale or a route item no longer
+// matches anything the resort publishes (usually a renamed lift).
+func (s *Server) handleDataHealth(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	now := s.now()
+	if !s.season.In(now.In(s.loc)) {
+		_, _ = w.Write([]byte("ok (off-season)\n"))
+		return
+	}
+	var problems []string
+	for _, res := range s.cat.Resorts {
+		snap := s.store.Snapshot(res.ID)
+		if snap == nil || now.Sub(snap.Fetched) > status.StaleAfter {
+			problems = append(problems, "stale "+res.ID)
+		}
+	}
+	for _, r := range s.cat.Routes {
+		snap := s.store.Snapshot(r.Resort)
+		if snap == nil {
+			continue
+		}
+		if n := status.Unmatched(status.Evaluate(r, snap, now)); len(n) > 0 {
+			problems = append(problems, "unmatched "+r.ID+": "+strings.Join(n, ", "))
+		}
+	}
+	if len(problems) > 0 {
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte(strings.Join(problems, "\n") + "\n"))
+		return
+	}
+	_, _ = w.Write([]byte("ok\n"))
 }
 
 func (s *Server) handleFavicon(w http.ResponseWriter, r *http.Request) {

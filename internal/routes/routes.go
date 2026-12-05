@@ -165,7 +165,8 @@ func (c *Catalog) validate() error {
 						if it.Kind != "lift" && it.Kind != "piste" {
 							return fmt.Errorf("route %q: item %q has kind %q", r.ID, it.Name, it.Kind)
 						}
-						if it.Name == "" {
+						// A piste may go by its number alone (Saalbach publishes no names).
+						if it.Name == "" && (it.Kind != "piste" || it.Number == "") {
 							return fmt.Errorf("route %q: item without name", r.ID)
 						}
 					}
@@ -189,9 +190,11 @@ func (c *Catalog) Resort(id string) (Resort, bool) {
 // Candidates are the names under which an item may appear in resort data.
 func (it Item) Candidates() []string {
 	out := append([]string{}, it.Match...)
-	out = append(out, it.Name)
+	if it.Name != "" {
+		out = append(out, it.Name)
+	}
 	if it.Number != "" {
-		out = append(out, it.Number+" "+it.Name)
+		out = append(out, strings.TrimSpace(it.Number+" "+it.Name))
 	}
 	if it.Code != "" {
 		out = append(out, it.Code+" "+it.Name, it.Code+it.Name)

@@ -101,7 +101,7 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 				if f, ok := Match(it, lifts, pistes); ok {
 					is.State, is.Matched = f.State, f.Name
 				}
-				key := it.Kind + "|" + it.Name
+				key := it.Kind + "|" + it.Number + "|" + it.Name
 				if !seenItem[key] {
 					seenItem[key] = true
 					if it.Kind == "lift" {
@@ -120,7 +120,7 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 			vs.Open = false
 			for _, alt := range ss.Alts {
 				for _, is := range alt {
-					key := is.Kind + "|" + is.Name
+					key := is.Kind + "|" + is.Number + "|" + is.Name
 					if !is.Open() && !seenProblem[key] {
 						seenProblem[key] = true
 						vs.Problems = append(vs.Problems, is)
@@ -158,4 +158,31 @@ func Match(it routes.Item, lifts, pistes map[string]scrape.Facility) (scrape.Fac
 		}
 	}
 	return scrape.Facility{}, false
+}
+
+// Unmatched lists the route items (deduplicated, in route order) that did not
+// match anything in the resort's data, e.g. because a lift was renamed.
+func Unmatched(rs RouteStatus) []string {
+	var out []string
+	seen := map[string]bool{}
+	for _, v := range rs.Variants {
+		for _, st := range v.Steps {
+			for _, alt := range st.Alts {
+				for _, it := range alt {
+					if it.Matched != "" {
+						continue
+					}
+					name := it.Name
+					if it.Kind == "piste" && it.Number != "" {
+						name = strings.TrimSpace(it.Number + " " + it.Name)
+					}
+					if !seen[name] {
+						seen[name] = true
+						out = append(out, name)
+					}
+				}
+			}
+		}
+	}
+	return out
 }
