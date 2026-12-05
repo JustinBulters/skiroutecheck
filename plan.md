@@ -7,7 +7,7 @@
 - [x] Route definitions for the 4 routes
 - [x] Route GeoJSON + lazy Leaflet map (OpenTopoMap + OpenSnowMap overlay)
 - [x] Docker image + compose example, CI (vet, staticcheck, gosec, govulncheck, gitleaks, Trivy)
-- [ ] First deploy and a live fetch against all three resorts
+- [x] First deploy and a live fetch against all three resorts (2026-12-05: 289 / 227 / 93 items, every route item matched)
 - [ ] Check Run of Fame and Königstour lift lists on the mountain / with the resorts
 
 ## Next

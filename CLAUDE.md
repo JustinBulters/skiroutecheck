@@ -52,6 +52,8 @@ The page is modelled on a lift-station lamp board and Austrian piste signage.
 
 ## Deployment (generic)
 Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating reverse proxy (HAProxy). See `compose.example.yml` and `deploy/haproxy.example.cfg`.
+- The repo is private, so the host cannot `git clone` it without a token: deploy by uploading `git archive HEAD` over SSH and running `docker compose up -d --build` there (the script for that is local only, in `.claude/`).
+- Some NAS kernels (e.g. Synology DSM) have no CFS quota or PIDs cgroup: `cpus` is refused, `pids_limit` is ignored with a warning.
 
 ## Behaviour notes
 - A route with several variants (Königstour: yellow/orange direction) is green when at least one variant is fully open; the card shows a lamp per direction.
