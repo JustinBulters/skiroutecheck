@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -13,7 +14,13 @@ import (
 	"golang.org/x/net/html"
 )
 
-const hochkoenigURL = "https://www.hochkoenig.at/de/winter/skigebiet/lift-und-pistenstatus.html"
+const (
+	hochkoenigURL = "https://www.hochkoenig.at/de/winter/skigebiet/lift-und-pistenstatus.html"
+	// The official interactive map (map.hochkoenig.at) loads its elements
+	// from here, including one line per Königstour direction with its own
+	// open/closed state.
+	hochkoenigMapURL = "https://ski.hochkoenig.at/SkigebieteManager/Micado.SkigebieteManager.Plugin.Map/GetElements.api?map=winter&lang=de"
+)
 
 // Hochkoenig scrapes the server-rendered status page of Hochkönig
 // (Maria Alm, Dienten, Mühlbach). Every area block embeds its facilities as
@@ -32,6 +39,14 @@ func (Hochkoenig) Fetch(ctx context.Context, c *Client) (Snapshot, error) {
 	facs, err := ParseHochkoenig(body)
 	if err != nil {
 		return Snapshot{}, err
+	}
+	// The official per-direction Königstour state. Without it the route
+	// falls back to checking every lift and piste, and /healthz/data reports
+	// the missing tour, so a failure here must not discard the lift data.
+	if mb, err := c.Get(ctx, hochkoenigMapURL); err == nil {
+		if tours, err := ParseHochkoenigTours(mb); err == nil {
+			facs = append(facs, tours...)
+		}
 	}
 	return Snapshot{Resort: "hochkoenig", Fetched: time.Now().UTC(), Facilities: facs}, nil
 }
@@ -89,6 +104,33 @@ func ParseHochkoenig(page []byte) ([]Facility, error) {
 	}
 	if len(facs) == 0 {
 		return nil, errors.New("hochkoenig: no facilities found")
+	}
+	return facs, nil
+}
+
+// ParseHochkoenigTours extracts the Königstour lines (one per direction)
+// from the official map's element list as Tour facilities.
+func ParseHochkoenigTours(b []byte) ([]Facility, error) {
+	if !utf8.Valid(b) {
+		b = latin1ToUTF8(b)
+	}
+	var elems []struct {
+		Title string `json:"title"`
+		State int    `json:"state"`
+	}
+	if err := json.Unmarshal(b, &elems); err != nil {
+		return nil, fmt.Errorf("hochkoenig map: %w", err)
+	}
+	var facs []Facility
+	for _, e := range elems {
+		name := strings.Join(strings.Fields(e.Title), " ")
+		if !strings.HasPrefix(Normalize(name), "koenigstour") {
+			continue
+		}
+		facs = append(facs, Facility{Kind: Tour, Name: name, State: hkState(strconv.Itoa(e.State))})
+	}
+	if len(facs) == 0 {
+		return nil, errors.New("hochkoenig map: no Königstour found")
 	}
 	return facs, nil
 }

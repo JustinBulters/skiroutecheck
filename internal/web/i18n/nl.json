@@ -21,6 +21,8 @@
   "sub.more": "en nog {n} andere",
   "sub.nodata": "Geen actuele gegevens",
   "sub.variants": "{n} van de 2 richtingen open",
+  "variant.official.open": "{resort} meldt deze richting als open, ondanks de afsluitingen hieronder.",
+  "variant.official.closed": "{resort} meldt deze richting als dicht.",
 
   "state.open": "open",
   "state.closed": "dicht",

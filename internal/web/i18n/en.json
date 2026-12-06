@@ -21,6 +21,8 @@
   "sub.more": "and {n} more",
   "sub.nodata": "No current data",
   "sub.variants": "{n} of 2 directions open",
+  "variant.official.open": "{resort} reports this direction as open, despite the closures below.",
+  "variant.official.closed": "{resort} reports this direction as closed.",
 
   "state.open": "open",
   "state.closed": "closed",

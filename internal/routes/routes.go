@@ -48,7 +48,12 @@ type Step struct {
 type Variant struct {
 	ID    string `json:"id"`
 	Label Text   `json:"label,omitempty"`
-	Steps []Step `json:"steps"`
+	// Official is the name under which the resort publishes its own status
+	// for this variant (Hochkönig: "Königstour gelb (...)"). When the resort
+	// reports it open or closed, that decides the variant; the lifts and
+	// pistes are still shown. Without it, every step must be open.
+	Official string `json:"official,omitempty"`
+	Steps    []Step `json:"steps"`
 }
 
 // Route is one monitored ski circuit.

@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-06
+
+### Changed
+- Königstour: each direction now follows Hochkönig's own status for that direction (the yellow and orange lines on the official map, `ski.hochkoenig.at` GetElements.api). The resort can mark a direction open while single pistes on the line are closed, because skiers take a detour; the card then says so above the diagram. When the resort's status is missing, the direction falls back to requiring every lift and piste open, and `/healthz/data` reports it.
+
 ## [1.2.0] - 2026-12-05
 
 ### Security

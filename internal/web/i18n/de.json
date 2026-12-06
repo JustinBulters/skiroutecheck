@@ -21,6 +21,8 @@
   "sub.more": "und {n} weitere",
   "sub.nodata": "Keine aktuellen Daten",
   "sub.variants": "{n} von 2 Richtungen offen",
+  "variant.official.open": "{resort} meldet diese Richtung als offen, trotz der Sperren unten.",
+  "variant.official.closed": "{resort} meldet diese Richtung als gesperrt.",
 
   "state.open": "offen",
   "state.closed": "zu",

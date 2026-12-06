@@ -70,3 +70,52 @@ func TestParseHochkoenigEmpty(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestParseHochkoenigToursFixture(t *testing.T) {
+	b, err := os.ReadFile("testdata/hochkoenig/elements.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	facs, err := ParseHochkoenigTours(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tours := Index(facs, Tour)
+	for _, n := range []string{"Königstour gelb (Maria Alm nach Mühlbach)", "Königstour orange (Mühlbach nach Maria Alm)"} {
+		if f, ok := tours[Normalize(n)]; !ok || f.State != Open {
+			t.Errorf("%q = %+v, %v", n, f, ok)
+		}
+	}
+	for _, f := range facs {
+		if f.Kind != Tour {
+			t.Errorf("non-tour facility %+v", f)
+		}
+	}
+}
+
+func TestParseHochkoenigToursInline(t *testing.T) {
+	b := []byte(`[{"title":"Natrunbahn","state":1},{"title":"Königstour gelb (Maria Alm nach Mühlbach)","state":2},{"title":"Königstour orange","state":1},{"title":"Königstour x","state":0}]`)
+	facs, err := ParseHochkoenigTours(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Facility{
+		{Tour, "Königstour gelb (Maria Alm nach Mühlbach)", Closed},
+		{Tour, "Königstour orange", Open},
+		{Tour, "Königstour x", Unknown},
+	}
+	if len(facs) != len(want) {
+		t.Fatalf("got %v", facs)
+	}
+	for i := range want {
+		if facs[i] != want[i] {
+			t.Errorf("%d: got %v want %v", i, facs[i], want[i])
+		}
+	}
+	if _, err := ParseHochkoenigTours([]byte(`[{"title":"Natrunbahn","state":1}]`)); err == nil {
+		t.Error("want error without any Königstour")
+	}
+	if _, err := ParseHochkoenigTours([]byte(`<html>`)); err == nil {
+		t.Error("want error on non-JSON")
+	}
+}

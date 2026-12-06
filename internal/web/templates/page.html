@@ -111,6 +111,7 @@
       {{if $r.Note}}<p class="route-note" data-tx="{{$p.TXJ $r.Note}}">{{$p.TX $r.Note}}</p>{{end}}
       {{range $r.Variants}}
         {{if $r.Multi}}<h4 class="variant"><span class="lamp sm {{.Light}}"></span><span data-tx="{{$p.TXJ .Label}}">{{$p.TX .Label}}</span></h4>{{end}}
+        {{if .Note.Key}}<p class="route-note" data-t="{{.Note.Key}}" data-a="{{$p.SA .Note}}">{{$p.ST .Note}}</p>{{end}}
         {{if $r.LiftsOnly}}
         <ul class="lifts" aria-label="{{$p.T "liftlist"}}" data-t-aria="liftlist">
           {{range .Items}}<li class="{{.State}}"><span class="lamp sm {{.Lamp}}"></span>{{if .Code}}<span class="code">{{.Code}}</span>{{end}}<span>{{if .Alts}}{{range $i, $a := .Alts}}{{if $i}} <span class="or" data-t="or">{{$p.T "or"}}</span> {{end}}{{$a}}{{end}}{{else}}{{.Name}}{{end}}</span>{{if ne .State "open"}} <span class="state closed" data-t="state.{{.State}}">{{$p.T (print "state." .State)}}</span>{{end}}</li>{{end}}

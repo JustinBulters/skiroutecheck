@@ -36,6 +36,9 @@ type Kind string
 const (
 	Lift  Kind = "lift"
 	Piste Kind = "piste"
+	// Tour is a resort's own status for a whole circuit or one direction of
+	// it (Hochkönig: "Königstour gelb"). When present it decides the variant.
+	Tour Kind = "tour"
 )
 
 // Facility is one lift or piste as reported by a resort.

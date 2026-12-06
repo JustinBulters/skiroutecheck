@@ -232,3 +232,39 @@ func TestAccessLog(t *testing.T) {
 		t.Errorf("404/403 not logged:\n%s", buf.String())
 	}
 }
+
+// A direction the resort itself reports as open is green, with a note that
+// explains the closed pistes in the diagram.
+func TestPageOfficialTourNote(t *testing.T) {
+	cat, err := routes.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	loc, _ := time.LoadLocation("Europe/Vienna")
+	now := time.Date(2026, 12, 5, 10, 0, 0, 0, time.UTC)
+	st := status.NewStore("")
+	st.Put(scrape.Snapshot{Resort: "hochkoenig", Fetched: now.Add(-time.Hour), Facilities: []scrape.Facility{
+		{Kind: scrape.Lift, Name: "Natrunbahn", State: scrape.Closed},
+		{Kind: scrape.Tour, Name: "Königstour gelb (Maria Alm nach Mühlbach)", State: scrape.Open},
+		{Kind: scrape.Tour, Name: "Königstour orange (Mühlbach nach Maria Alm)", State: scrape.Closed},
+	}})
+	s, err := New(Config{Catalog: cat, Store: st, Version: "1.2.3", Loc: loc, Season: status.DefaultSeason,
+		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := get(t, s.Handler(), "/", map[string]string{"Accept-Language": "en"}).Body.String()
+	for _, want := range []string{
+		"Hochkönig reports this direction as open, despite the closures below.",
+		`data-t="sub.variants" data-a="{&#34;n&#34;:1}"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	// Orange: the resort says closed and the lifts are unknown here, so the
+	// two agree and no note is shown.
+	if strings.Contains(body, "reports this direction as closed") {
+		t.Error("unexpected closed note")
+	}
+}

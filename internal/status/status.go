@@ -39,13 +39,21 @@ type StepStatus struct {
 
 // VariantStatus is the evaluation of one variant (direction).
 type VariantStatus struct {
-	ID       string
-	Label    routes.Text
-	Steps    []StepStatus
-	Open     bool
-	Problems []ItemStatus // items that are not open, in route order, de-duplicated
-	Lifts    int          // number of distinct lifts in this variant
-	Pistes   int          // number of distinct pistes in this variant
+	ID    string
+	Label routes.Text
+	Steps []StepStatus
+	Open  bool
+	// ItemsOpen: every step is open. Open equals ItemsOpen unless the
+	// resort's own status for this variant decided (Official is set).
+	ItemsOpen bool
+	// Official is the resort's own state for this variant ("" when the
+	// route has none or it was not found); OfficialMissing is set when the
+	// route expects one but the resort data does not have it.
+	Official        scrape.State
+	OfficialMissing bool
+	Problems        []ItemStatus // items that are not open, in route order, de-duplicated
+	Lifts           int          // number of distinct lifts in this variant
+	Pistes          int          // number of distinct pistes in this variant
 }
 
 // RouteStatus is the evaluation of one route.
@@ -59,15 +67,17 @@ type RouteStatus struct {
 // Evaluate computes the status of r from snap (which may be nil).
 func Evaluate(r routes.Route, snap *scrape.Snapshot, now time.Time) RouteStatus {
 	rs := RouteStatus{Route: r, Light: Grey}
-	var lifts, pistes map[string]scrape.Facility
+	var lifts, pistes, tours map[string]scrape.Facility
 	if snap != nil {
 		rs.Fetched = snap.Fetched
 		lifts = scrape.Index(snap.Facilities, scrape.Lift)
 		pistes = scrape.Index(snap.Facilities, scrape.Piste)
+		tours = scrape.Index(snap.Facilities, scrape.Tour)
 	}
 	anyOpen, allOpen := false, len(r.Variants) > 0
 	for _, v := range r.Variants {
 		vs := evalVariant(v, lifts, pistes)
+		applyOfficial(&vs, v, tours)
 		anyOpen = anyOpen || vs.Open
 		allOpen = allOpen && vs.Open
 		rs.Variants = append(rs.Variants, vs)
@@ -88,7 +98,7 @@ func Evaluate(r routes.Route, snap *scrape.Snapshot, now time.Time) RouteStatus 
 }
 
 func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) VariantStatus {
-	vs := VariantStatus{ID: v.ID, Label: v.Label, Open: true}
+	vs := VariantStatus{ID: v.ID, Label: v.Label, Open: true, ItemsOpen: true}
 	seenProblem := map[string]bool{}
 	seenItem := map[string]bool{}
 	for _, step := range v.Steps {
@@ -117,7 +127,7 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 			ss.Open = ss.Open || altOpen
 		}
 		if !ss.Open {
-			vs.Open = false
+			vs.Open, vs.ItemsOpen = false, false
 			for _, alt := range ss.Alts {
 				for _, is := range alt {
 					key := is.Kind + "|" + is.Number + "|" + is.Name
@@ -131,6 +141,25 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 		vs.Steps = append(vs.Steps, ss)
 	}
 	return vs
+}
+
+// applyOfficial lets the resort's own status for a variant decide whether
+// it is open. Only a clear open or closed counts; anything else falls back
+// to the lift and piste check.
+func applyOfficial(vs *VariantStatus, v routes.Variant, tours map[string]scrape.Facility) {
+	if v.Official == "" {
+		return
+	}
+	f, ok := tours[scrape.Normalize(v.Official)]
+	if !ok {
+		vs.OfficialMissing = true
+		return
+	}
+	if f.State != scrape.Open && f.State != scrape.Closed {
+		return
+	}
+	vs.Official = f.State
+	vs.Open = f.State == scrape.Open
 }
 
 // Match finds the resort facility for a route item.
@@ -166,6 +195,12 @@ func Unmatched(rs RouteStatus) []string {
 	var out []string
 	seen := map[string]bool{}
 	for _, v := range rs.Variants {
+		if v.OfficialMissing {
+			if name := "official status of " + v.ID; !seen[name] {
+				seen[name] = true
+				out = append(out, name)
+			}
+		}
 		for _, st := range v.Steps {
 			for _, alt := range st.Alts {
 				for _, it := range alt {

@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2026-12-06",
+    "text": {
+      "nl": "Königstour: elke richting volgt nu de officiële status van Hochkönig. Is een richting open terwijl een piste dicht is, dan staat dat erbij.",
+      "en": "Königstour: each direction now follows Hochkönig's official status. If a direction is open while a piste is closed, the card says so.",
+      "de": "Königstour: jede Richtung folgt jetzt dem offiziellen Status von Hochkönig. Ist eine Richtung offen, obwohl eine Piste gesperrt ist, steht das dabei."
+    }
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-05",
     "text": {

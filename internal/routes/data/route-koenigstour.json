@@ -22,6 +22,7 @@
   "variants": [
     {
       "id": "yellow",
+      "official": "Königstour gelb (Maria Alm nach Mühlbach)",
       "label": {
         "nl": "Gele route: Maria Alm naar Mühlbach",
         "en": "Yellow route: Maria Alm to Mühlbach",
@@ -210,6 +211,7 @@
     },
     {
       "id": "orange",
+      "official": "Königstour orange (Mühlbach nach Maria Alm)",
       "label": {
         "nl": "Oranje route: Mühlbach naar Maria Alm",
         "en": "Orange route: Mühlbach to Maria Alm",

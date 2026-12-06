@@ -73,6 +73,7 @@ type routeView struct {
 type variantView struct {
 	Label routes.Text
 	Light status.Light
+	Note  sub // set when the resort's own status overrules the lifts and pistes
 	Items []lineItem
 }
 
@@ -233,6 +234,12 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 		}
 		if rs.Light == status.Grey {
 			vv.Light = status.Grey
+		} else if vs.Official != "" && vs.Open != vs.ItemsOpen {
+			key := "variant.official.closed"
+			if vs.Open {
+				key = "variant.official.open"
+			}
+			vv.Note = sub{Key: key, Args: kv("resort", res.ShortName)}
 		}
 		for _, st := range vs.Steps {
 			if len(st.Alts) > 1 {

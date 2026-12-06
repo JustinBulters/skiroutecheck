@@ -95,3 +95,40 @@ func TestEvaluateVariants(t *testing.T) {
 		t.Fatalf("all_variants all open: light = %s, want go", got)
 	}
 }
+
+func TestEvaluateOfficialVariantStatus(t *testing.T) {
+	r := routes.Route{ID: "t", Variants: []routes.Variant{
+		{ID: "a", Official: "Tour A", Steps: []routes.Step{{Any: [][]routes.Item{{{Kind: "lift", Name: "L1"}}}}}},
+		{ID: "b", Official: "Tour B", Steps: []routes.Step{{Any: [][]routes.Item{{{Kind: "lift", Name: "L2"}}}}}},
+		{ID: "c", Official: "Tour C", Steps: []routes.Step{{Any: [][]routes.Item{{{Kind: "lift", Name: "L1"}}}}}},
+		{ID: "d", Official: "Tour D", Steps: []routes.Step{{Any: [][]routes.Item{{{Kind: "lift", Name: "L2"}}}}}},
+	}}
+	now := time.Now()
+	snap := &scrape.Snapshot{Fetched: now, Facilities: []scrape.Facility{
+		{Kind: scrape.Lift, Name: "L1", State: scrape.Closed},
+		{Kind: scrape.Lift, Name: "L2", State: scrape.Open},
+		{Kind: scrape.Tour, Name: "Tour A", State: scrape.Open},   // resort says open despite L1
+		{Kind: scrape.Tour, Name: "Tour B", State: scrape.Closed}, // resort says closed despite L2
+		{Kind: scrape.Tour, Name: "Tour C", State: scrape.Unknown},
+		// Tour D missing: falls back to the lifts, reported as unmatched.
+	}}
+	rs := Evaluate(r, snap, now)
+	want := []struct {
+		open, items, missing bool
+		official             scrape.State
+	}{
+		{true, false, false, scrape.Open},
+		{false, true, false, scrape.Closed},
+		{false, false, false, ""},
+		{true, true, true, ""},
+	}
+	for i, w := range want {
+		v := rs.Variants[i]
+		if v.Open != w.open || v.ItemsOpen != w.items || v.OfficialMissing != w.missing || v.Official != w.official {
+			t.Errorf("%s: got open=%v items=%v missing=%v official=%q", v.ID, v.Open, v.ItemsOpen, v.OfficialMissing, v.Official)
+		}
+	}
+	if got := Unmatched(rs); len(got) != 1 || got[0] != "official status of d" {
+		t.Errorf("Unmatched = %v", got)
+	}
+}

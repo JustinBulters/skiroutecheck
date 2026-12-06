@@ -227,8 +227,16 @@ func loadDemo(store *status.Store, dir string) error {
 	if err != nil {
 		return err
 	}
-	// Deliberately old, to show the grey "stale" state in demo mode.
-	store.Put(scrape.Snapshot{Resort: "hochkoenig", Fetched: now.Add(-7 * time.Hour), Facilities: h})
+	mb, err := read("hochkoenig", "elements.json")
+	if err != nil {
+		return err
+	}
+	tours, err := scrape.ParseHochkoenigTours(mb)
+	if err != nil {
+		return err
+	}
+	h = append(h, tours...)
+	store.Put(scrape.Snapshot{Resort: "hochkoenig", Fetched: now.Add(-25 * time.Minute), Facilities: h})
 
 	db, err := read("dolomiti", "lifts.html")
 	if err != nil {
