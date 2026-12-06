@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.1] - 2026-12-06
+
+### Changed
+- Piste numbers are easier to read: the orange skiroute diamond has dark figures, and the blue and red discs are darker in dark mode (white figures now at least 4.5:1).
+- On wide screens, an open route's figures and buttons stay in view while you scroll through a long diagram.
+- The length/vertical column on the route rows has a fixed width, so names and status lines wrap the same way on every row.
+
 ## [1.3.0] - 2026-12-06
 
 ### Changed

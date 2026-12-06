@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.3.1",
+    "date": "2026-12-06",
+    "text": {
+      "nl": "Pistenummers zijn beter leesbaar, en op een groot scherm blijven de knoppen van een open ronde in beeld tijdens het scrollen.",
+      "en": "Piste numbers are easier to read, and on a large screen an open route's buttons stay in view while you scroll.",
+      "de": "Pistennummern sind besser lesbar, und auf großen Bildschirmen bleiben die Knöpfe einer offenen Runde beim Scrollen sichtbar."
+    }
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12-06",
     "text": {

@@ -123,6 +123,7 @@
         {{end}}
       {{end}}
     </div>
+    <div class="side">
     <dl class="facts">
       {{if ne $r.LengthKm "0"}}<div><dt data-t="facts.length">{{$p.T "facts.length"}}</dt><dd><span data-num="{{$r.LengthKm}}">{{$r.LengthKm}}</span> km</dd></div>{{end}}
       {{if $r.VerticalM}}<div><dt data-t="facts.vertical">{{$p.T "facts.vertical"}}</dt><dd><span data-n="{{$r.VerticalM}}">{{$p.N $r.VerticalM}}</span> m</dd></div>{{end}}
@@ -135,6 +136,7 @@
         <span data-t="btn.map">{{$p.T "btn.map"}}</span></button>{{end}}
       <a class="btn" href="{{if $r.MapURL}}{{$r.MapURL}}{{else}}{{$r.OfficialURL}}{{end}}" rel="noopener noreferrer" target="_blank"><span data-t="btn.official">{{$p.T "btn.official"}}</span></a>
       <a class="btn" href="{{$r.StatusURL}}" rel="noopener noreferrer" target="_blank"><span data-t="btn.live">{{$p.T "btn.live"}}</span></a>
+    </div>
     </div>
     {{if $r.GeoJSON}}<div class="map" hidden></div>{{end}}
   </div>

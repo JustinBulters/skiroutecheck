@@ -27,14 +27,14 @@
   :root:not([data-theme="light"]) {
     --bg: #0d1721; --paper: #13212e; --ink: #e3eaef; --muted: #8e9fad; --rule: #223444;
     --go: #3fd884; --stop: #ff5263; --stale: #6d7b87;
-    --p-blue: #4f8ee8; --p-red: #ef4453; --p-black: #05080b; --p-black-edge: #c9d2d8; --p-route: #f3a03c;
+    --p-blue: #3170cc; --p-red: #d42f3e; --p-black: #05080b; --p-black-edge: #c9d2d8; --p-route: #f3a03c;
     --focus: #8fb8f0; --lamp-ring: 30%; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0d1721; --paper: #13212e; --ink: #e3eaef; --muted: #8e9fad; --rule: #223444;
   --go: #3fd884; --stop: #ff5263; --stale: #6d7b87;
-  --p-blue: #4f8ee8; --p-red: #ef4453; --p-black: #05080b; --p-black-edge: #c9d2d8; --p-route: #f3a03c;
+  --p-blue: #3170cc; --p-red: #d42f3e; --p-black: #05080b; --p-black-edge: #c9d2d8; --p-route: #f3a03c;
   --focus: #8fb8f0; --lamp-ring: 30%; color-scheme: dark;
 }
 
@@ -111,7 +111,8 @@ details.route {
 }
 details.route > summary {
   list-style: none; cursor: pointer;
-  display: grid; grid-template-columns: 22px 1fr auto; column-gap: 14px; align-items: center;
+  /* fixed figure column: names and sub lines wrap at the same width on every card */
+  display: grid; grid-template-columns: 22px 1fr minmax(5.5em, auto); column-gap: 14px; align-items: center;
   padding: 16px 16px 16px 18px; min-height: 76px;
 }
 details.route > summary::-webkit-details-marker { display: none; }
@@ -171,7 +172,8 @@ ol.line li.piste .what { color: var(--muted); font-size: 15px; }
 /* black stays black in dark mode; a light rim keeps it visible, like the white edge on a real piste sign */
 li.black .disc { border-color: var(--p-black-edge); }
 ol.line li.black.piste::before { box-shadow: 0 0 0 1px var(--p-black-edge); }
-li.route-s .disc { border-radius: 3px; transform: rotate(45deg); width: 20px; height: 20px; }
+/* orange is too light for white figures: slate ink, in both themes */
+li.route-s .disc { color: #18232d; border-radius: 3px; transform: rotate(45deg); width: 20px; height: 20px; }
 li.route-s .disc span { display: block; transform: rotate(-45deg); line-height: 20px; }
 li.blue { --pc: var(--p-blue); } li.red { --pc: var(--p-red); } li.black { --pc: var(--p-black); } li.route-s { --pc: var(--p-route); }
 
@@ -266,10 +268,12 @@ dl.fetched .old dd { color: var(--stop); }
   /* open card: diagram left, figures + buttons right, map full width */
   .body { display: grid; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: auto 1fr auto; column-gap: 44px; align-items: start; }
   .body > ol.line, .body > ul.lifts, .body > .main { grid-column: 1; grid-row: 1 / span 2; margin-bottom: 0; }
-  .body > dl.facts { grid-column: 2; grid-row: 1; grid-template-columns: 1fr 1fr; border-top: 0; margin: 0 0 18px; row-gap: 12px; }
-  .body > dl.facts div { padding-top: 0; }
-  .body > .links { grid-column: 2; grid-row: 2; flex-direction: column; align-items: stretch; }
-  .body > .links .btn { justify-content: center; }
+  /* figures + buttons stay in view while a long diagram scrolls past */
+  .body > .side { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; }
+  .side > dl.facts { grid-template-columns: 1fr 1fr; border-top: 0; margin: 0 0 18px; row-gap: 12px; }
+  .side > dl.facts div { padding-top: 0; }
+  .side > .links { flex-direction: column; align-items: stretch; }
+  .side > .links .btn { justify-content: center; }
   .body > .map { grid-column: 1 / -1; grid-row: 3; height: 380px; margin-top: 22px; }
   ul.lifts { columns: 2 200px; }
 }
