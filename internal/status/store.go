@@ -13,29 +13,21 @@ import (
 	"github.com/JustinBulters/skiroutecheck/internal/scrape"
 )
 
-// ResortInfo is the fetch bookkeeping for one resort.
-type ResortInfo struct {
-	LastTry time.Time `json:"last_try"`
-	Failed  bool      `json:"failed"` // last attempt failed
-}
-
 // Store keeps the latest snapshot per resort and persists it to disk.
 type Store struct {
 	mu    sync.RWMutex
 	path  string
 	snaps map[string]scrape.Snapshot
-	info  map[string]ResortInfo
 	next  time.Time
 }
 
 type diskState struct {
 	Snapshots map[string]scrape.Snapshot `json:"snapshots"`
-	Info      map[string]ResortInfo      `json:"info"`
 }
 
 // NewStore creates a store persisted at path ("" = memory only).
 func NewStore(path string) *Store {
-	return &Store{path: path, snaps: map[string]scrape.Snapshot{}, info: map[string]ResortInfo{}}
+	return &Store{path: path, snaps: map[string]scrape.Snapshot{}}
 }
 
 // Load reads the persisted state, if any.
@@ -59,9 +51,6 @@ func (s *Store) Load() error {
 	if d.Snapshots != nil {
 		s.snaps = d.Snapshots
 	}
-	if d.Info != nil {
-		s.info = d.Info
-	}
 	return nil
 }
 
@@ -70,7 +59,7 @@ func (s *Store) save() error {
 		return nil
 	}
 	s.mu.RLock()
-	b, err := json.Marshal(diskState{Snapshots: s.snaps, Info: s.info})
+	b, err := json.Marshal(diskState{Snapshots: s.snaps})
 	s.mu.RUnlock()
 	if err != nil {
 		return err
@@ -90,12 +79,11 @@ func (s *Store) save() error {
 	return os.Rename(tmp.Name(), s.path)
 }
 
-// Put stores a snapshot directly (demo mode and tests).
+// Put stores the latest snapshot of a resort.
 func (s *Store) Put(snap scrape.Snapshot) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.snaps[snap.Resort] = snap
-	s.info[snap.Resort] = ResortInfo{LastTry: snap.Fetched}
 }
 
 // Snapshot returns the latest snapshot of resort, or nil.
@@ -108,11 +96,10 @@ func (s *Store) Snapshot(resort string) *scrape.Snapshot {
 	return nil
 }
 
-// Info returns the fetch bookkeeping of resort.
-func (s *Store) Info(resort string) ResortInfo {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-	return s.info[resort]
+func (s *Store) setNext(t time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.next = t
 }
 
 // Next returns the time of the next scheduled fetch.
@@ -163,9 +150,7 @@ func (sc *Scheduler) Run(ctx context.Context) {
 			sc.Log.Info("off-season, skipping fetch")
 		}
 		next := now.Add(sc.Interval)
-		sc.Store.mu.Lock()
-		sc.Store.next = next
-		sc.Store.mu.Unlock()
+		sc.Store.setNext(next)
 		select {
 		case <-ctx.Done():
 			return
@@ -180,18 +165,12 @@ func (sc *Scheduler) fetchAll(ctx context.Context) {
 		snap, err := s.Fetch(fctx, sc.Client)
 		cancel()
 		id := s.Resort()
-		sc.Store.mu.Lock()
-		inf := ResortInfo{LastTry: time.Now().UTC(), Failed: err != nil}
-		sc.Store.info[id] = inf
-		if err == nil {
-			snap.Resort = id
-			sc.Store.snaps[id] = snap
-		}
-		sc.Store.mu.Unlock()
 		if err != nil {
 			// Details stay in the container log only.
 			sc.Log.Warn("fetch failed", "resort", id, "err", err)
 		} else {
+			snap.Resort = id
+			sc.Store.Put(snap)
 			sc.Log.Info("fetched", "resort", id, "facilities", len(snap.Facilities))
 		}
 		if ctx.Err() != nil {

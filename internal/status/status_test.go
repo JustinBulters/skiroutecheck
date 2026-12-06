@@ -132,3 +132,24 @@ func TestEvaluateOfficialVariantStatus(t *testing.T) {
 		t.Errorf("Unmatched = %v", got)
 	}
 }
+
+func TestMatchPisteNumberDeterministic(t *testing.T) {
+	pistes := scrape.Index([]scrape.Facility{
+		{Kind: scrape.Piste, Name: "14 Zeta", State: scrape.Closed},
+		{Kind: scrape.Piste, Name: "14 Alpha", State: scrape.Open},
+		{Kind: scrape.Piste, Name: "140 Other", State: scrape.Closed},
+	}, scrape.Piste)
+	for i := 0; i < 20; i++ {
+		f, ok := Match(piste("14", "Renamed"), nil, pistes)
+		if !ok || f.Name != "14 Alpha" {
+			t.Fatalf("got %q, %v; want 14 Alpha", f.Name, ok)
+		}
+	}
+	exact := scrape.Index([]scrape.Facility{
+		{Kind: scrape.Piste, Name: "7 Abfahrt", State: scrape.Closed},
+		{Kind: scrape.Piste, Name: "7", State: scrape.Open},
+	}, scrape.Piste)
+	if f, _ := Match(piste("7", "X"), nil, exact); f.Name != "7" {
+		t.Fatalf("exact number should win, got %q", f.Name)
+	}
+}

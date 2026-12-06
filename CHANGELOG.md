@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.2] - 2026-12-06
+
+### Fixed
+- Clients that send `Accept-Encoding: gzip;q=0.8` (any q-value starting with 0) now get the gzipped page; before, they got it uncompressed.
+- A piste matched on its number alone now always picks the same resort entry (an exact number first, then the first "<number> …" name in sorted order) instead of depending on map order.
+
+### Changed
+- Code cleanup: removed unused fetch bookkeeping from `cache.json`, an unused catalog lookup and an unused route field; one helper for piste labels; the scheduler no longer reaches into the store's lock; the demo fixtures load from a table.
+
 ## [1.3.1] - 2026-12-06
 
 ### Changed

@@ -7,6 +7,7 @@
 package routes
 
 import (
+	"bytes"
 	"embed"
 	"encoding/json"
 	"fmt"
@@ -124,7 +125,7 @@ func load(fsys fs.FS) (*Catalog, error) {
 }
 
 func strictUnmarshal(b []byte, v any) error {
-	dec := json.NewDecoder(strings.NewReader(string(b)))
+	dec := json.NewDecoder(bytes.NewReader(b))
 	dec.DisallowUnknownFields()
 	return dec.Decode(v)
 }
@@ -182,14 +183,13 @@ func (c *Catalog) validate() error {
 	return nil
 }
 
-// Resort returns the resort with id.
-func (c *Catalog) Resort(id string) (Resort, bool) {
-	for _, r := range c.Resorts {
-		if r.ID == id {
-			return r, true
-		}
+// Label is the item as shown to people: a piste with a number reads
+// "<number> <name>" (or the number alone), everything else just its name.
+func (it Item) Label() string {
+	if it.Kind == "piste" && it.Number != "" {
+		return strings.TrimSpace(it.Number + " " + it.Name)
 	}
-	return Resort{}, false
+	return it.Name
 }
 
 // Candidates are the names under which an item may appear in resort data.

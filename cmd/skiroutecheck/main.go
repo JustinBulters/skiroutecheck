@@ -188,74 +188,52 @@ func parseSeason(s string) (status.Season, error) {
 // loadDemo fills the store from the recorded test fixtures.
 func loadDemo(store *status.Store, dir string) error {
 	root := os.DirFS(dir) // rooted: fixture names are constants below
-	read := func(p ...string) ([]byte, error) { return fs.ReadFile(root, path.Join(p...)) }
+	arlberg := func(b ...[]byte) ([]scrape.Facility, error) {
+		lifts, err := scrape.ParseArlberg(b[0], scrape.Lift)
+		if err != nil {
+			return nil, err
+		}
+		pistes, err := scrape.ParseArlberg(b[1], scrape.Piste)
+		return append(lifts, pistes...), err
+	}
+	hochkoenig := func(b ...[]byte) ([]scrape.Facility, error) {
+		facs, err := scrape.ParseHochkoenig(b[0])
+		if err != nil {
+			return nil, err
+		}
+		tours, err := scrape.ParseHochkoenigTours(b[1])
+		return append(facs, tours...), err
+	}
+	one := func(parse func([]byte) ([]scrape.Facility, error)) func(...[]byte) ([]scrape.Facility, error) {
+		return func(b ...[]byte) ([]scrape.Facility, error) { return parse(b[0]) }
+	}
+	fixtures := []struct {
+		resort string
+		files  []string
+		parse  func(...[]byte) ([]scrape.Facility, error)
+		age    time.Duration
+	}{
+		{"arlberg", []string{"lifts.json", "slopes.json"}, arlberg, 25 * time.Minute},
+		{"saalbach", []string{"lifts.html"}, one(scrape.ParseSaalbach), 25 * time.Minute},
+		{"hochkoenig", []string{"status.html", "elements.json"}, hochkoenig, 25 * time.Minute},
+		{"dolomiti", []string{"lifts.html"}, one(scrape.ParseDolomiti), 40 * time.Minute},
+		{"les3vallees", []string{"lifts.html"}, one(scrape.ParseLes3Vallees), 40 * time.Minute},
+	}
 	now := time.Now().UTC()
-
-	lifts, err := read("arlberg", "lifts.json")
-	if err != nil {
-		return err
+	for _, fx := range fixtures {
+		var bodies [][]byte
+		for _, f := range fx.files {
+			b, err := fs.ReadFile(root, path.Join(fx.resort, f))
+			if err != nil {
+				return err
+			}
+			bodies = append(bodies, b)
+		}
+		facs, err := fx.parse(bodies...)
+		if err != nil {
+			return fmt.Errorf("%s: %w", fx.resort, err)
+		}
+		store.Put(scrape.Snapshot{Resort: fx.resort, Fetched: now.Add(-fx.age), Facilities: facs})
 	}
-	slopes, err := read("arlberg", "slopes.json")
-	if err != nil {
-		return err
-	}
-	a1, err := scrape.ParseArlberg(lifts, scrape.Lift)
-	if err != nil {
-		return err
-	}
-	a2, err := scrape.ParseArlberg(slopes, scrape.Piste)
-	if err != nil {
-		return err
-	}
-	store.Put(scrape.Snapshot{Resort: "arlberg", Fetched: now.Add(-25 * time.Minute), Facilities: append(a1, a2...)})
-
-	sb, err := read("saalbach", "lifts.html")
-	if err != nil {
-		return err
-	}
-	s, err := scrape.ParseSaalbach(sb)
-	if err != nil {
-		return err
-	}
-	store.Put(scrape.Snapshot{Resort: "saalbach", Fetched: now.Add(-25 * time.Minute), Facilities: s})
-
-	hb, err := read("hochkoenig", "status.html")
-	if err != nil {
-		return err
-	}
-	h, err := scrape.ParseHochkoenig(hb)
-	if err != nil {
-		return err
-	}
-	mb, err := read("hochkoenig", "elements.json")
-	if err != nil {
-		return err
-	}
-	tours, err := scrape.ParseHochkoenigTours(mb)
-	if err != nil {
-		return err
-	}
-	h = append(h, tours...)
-	store.Put(scrape.Snapshot{Resort: "hochkoenig", Fetched: now.Add(-25 * time.Minute), Facilities: h})
-
-	db, err := read("dolomiti", "lifts.html")
-	if err != nil {
-		return err
-	}
-	d, err := scrape.ParseDolomiti(db)
-	if err != nil {
-		return err
-	}
-	store.Put(scrape.Snapshot{Resort: "dolomiti", Fetched: now.Add(-40 * time.Minute), Facilities: d})
-
-	vb, err := read("les3vallees", "lifts.html")
-	if err != nil {
-		return err
-	}
-	v, err := scrape.ParseLes3Vallees(vb)
-	if err != nil {
-		return err
-	}
-	store.Put(scrape.Snapshot{Resort: "les3vallees", Fetched: now.Add(-40 * time.Minute), Facilities: v})
 	return nil
 }

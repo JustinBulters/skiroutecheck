@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.3.2",
+    "date": "2026-12-06",
+    "text": {
+      "nl": "Kleine opruiming van de code en twee kleine fouten verholpen; aan de pagina verandert niets.",
+      "en": "A small code cleanup and two minor fixes; nothing changes on the page.",
+      "de": "Kleine Aufräumarbeiten im Code und zwei kleine Fehler behoben; an der Seite ändert sich nichts."
+    }
+  },
+  {
     "version": "1.3.1",
     "date": "2026-12-06",
     "text": {

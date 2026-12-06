@@ -115,7 +115,7 @@ func newClient(userAgent string, allowPrivate bool) *Client {
 // sameSite reports whether a redirect from host orig to host target stays on
 // the same site: the same host (ignoring a leading "www.") or a subdomain of it.
 func sameSite(orig, target string) bool {
-	orig = strings.ToLower(strings.TrimPrefix(strings.ToLower(orig), "www."))
+	orig = strings.TrimPrefix(strings.ToLower(orig), "www.")
 	target = strings.ToLower(target)
 	return orig != "" && (target == orig || strings.HasSuffix(target, "."+orig))
 }
@@ -203,16 +203,16 @@ func rank(s State) int {
 	}
 }
 
+var normReplacer = strings.NewReplacer(
+	"ä", "ae", "ö", "oe", "ü", "ue", "ß", "ss",
+	"é", "e", "è", "e", "&", "+",
+	"–", "-", "—", "-", " ", " ",
+)
+
 // Normalize makes resort names comparable: lower case, German umlauts
 // folded, punctuation and repeated spaces removed.
 func Normalize(s string) string {
-	s = strings.ToLower(strings.TrimSpace(s))
-	r := strings.NewReplacer(
-		"ä", "ae", "ö", "oe", "ü", "ue", "ß", "ss",
-		"é", "e", "è", "e", "&", "+",
-		"–", "-", "—", "-", " ", " ",
-	)
-	s = r.Replace(s)
+	s = normReplacer.Replace(strings.ToLower(strings.TrimSpace(s)))
 	var b strings.Builder
 	space := false
 	for _, ch := range s {

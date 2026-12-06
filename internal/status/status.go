@@ -61,7 +61,6 @@ type RouteStatus struct {
 	Route    routes.Route
 	Light    Light
 	Variants []VariantStatus
-	Fetched  time.Time // zero when never fetched
 }
 
 // Evaluate computes the status of r from snap (which may be nil).
@@ -69,7 +68,6 @@ func Evaluate(r routes.Route, snap *scrape.Snapshot, now time.Time) RouteStatus 
 	rs := RouteStatus{Route: r, Light: Grey}
 	var lifts, pistes, tours map[string]scrape.Facility
 	if snap != nil {
-		rs.Fetched = snap.Fetched
 		lifts = scrape.Index(snap.Facilities, scrape.Lift)
 		pistes = scrape.Index(snap.Facilities, scrape.Piste)
 		tours = scrape.Index(snap.Facilities, scrape.Tour)
@@ -111,8 +109,7 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 				if f, ok := Match(it, lifts, pistes); ok {
 					is.State, is.Matched = f.State, f.Name
 				}
-				key := it.Kind + "|" + it.Number + "|" + it.Name
-				if !seenItem[key] {
+				if key := itemKey(it); !seenItem[key] {
 					seenItem[key] = true
 					if it.Kind == "lift" {
 						vs.Lifts++
@@ -130,8 +127,7 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 			vs.Open, vs.ItemsOpen = false, false
 			for _, alt := range ss.Alts {
 				for _, is := range alt {
-					key := is.Kind + "|" + is.Number + "|" + is.Name
-					if !is.Open() && !seenProblem[key] {
+					if key := itemKey(is.Item); !is.Open() && !seenProblem[key] {
 						seenProblem[key] = true
 						vs.Problems = append(vs.Problems, is)
 					}
@@ -142,6 +138,9 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 	}
 	return vs
 }
+
+// itemKey identifies an item for de-duplication within a variant.
+func itemKey(it routes.Item) string { return it.Kind + "|" + it.Number + "|" + it.Name }
 
 // applyOfficial lets the resort's own status for a variant decide whether
 // it is open. Only a clear open or closed counts; anything else falls back
@@ -177,13 +176,22 @@ func Match(it routes.Item, lifts, pistes map[string]scrape.Facility) (scrape.Fac
 		}
 	}
 	// Pistes are often published as "<number> <name>" with slightly different
-	// names; fall back to matching on the piste number alone.
+	// names; fall back to matching on the piste number alone. An exact number
+	// wins; otherwise the first "<number> ..." key in sorted order, so the
+	// result does not depend on map iteration order.
 	if it.Kind == "piste" && it.Number != "" {
 		n := scrape.Normalize(it.Number)
-		for k, f := range idx {
-			if k == n || strings.HasPrefix(k, n+" ") {
-				return f, true
+		if f, ok := idx[n]; ok {
+			return f, true
+		}
+		best := ""
+		for k := range idx {
+			if strings.HasPrefix(k, n+" ") && (best == "" || k < best) {
+				best = k
 			}
+		}
+		if best != "" {
+			return idx[best], true
 		}
 	}
 	return scrape.Facility{}, false
@@ -207,11 +215,7 @@ func Unmatched(rs RouteStatus) []string {
 					if it.Matched != "" {
 						continue
 					}
-					name := it.Name
-					if it.Kind == "piste" && it.Number != "" {
-						name = strings.TrimSpace(it.Number + " " + it.Name)
-					}
-					if !seen[name] {
+					if name := it.Label(); !seen[name] {
 						seen[name] = true
 						out = append(out, name)
 					}

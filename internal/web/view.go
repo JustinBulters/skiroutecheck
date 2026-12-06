@@ -250,11 +250,7 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 				for _, alt := range st.Alts {
 					parts := make([]string, 0, len(alt))
 					for _, it := range alt {
-						if it.Kind == "piste" && it.Number != "" {
-							parts = append(parts, strings.TrimSpace(it.Number+" "+it.Name))
-						} else {
-							parts = append(parts, it.Name)
-						}
+						parts = append(parts, it.Label())
 					}
 					li.Alts = append(li.Alts, strings.Join(parts, " + "))
 					if alt[0].Kind == "piste" {
@@ -326,12 +322,9 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 		case scrape.Unknown:
 			key = "sub.unknown"
 		}
-		name := first.Name
-		switch {
-		case first.Kind == "piste" && first.Number != "" && first.Name == "":
+		name := first.Label()
+		if first.Kind == "piste" && first.Name == "" {
 			name = "Piste " + first.Number // same word in nl, en and de
-		case first.Kind == "piste" && first.Number != "":
-			name = first.Number + " " + first.Name
 		}
 		v.Sub = sub{Key: key, Name: name, State: string(first.State), More: len(probs) - 1}
 	}

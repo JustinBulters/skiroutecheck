@@ -19,6 +19,7 @@ import (
 	"path"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -393,19 +394,29 @@ func (s *Server) write(w http.ResponseWriter, r *http.Request, body, pre []byte)
 		w.Header().Set("Content-Encoding", "gzip")
 		body = pre
 	}
-	w.Header().Set("Content-Length", itoa(len(body)))
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	if r.Method == http.MethodHead {
 		return
 	}
 	_, _ = w.Write(body)
 }
 
+// acceptsGzip reports whether the client accepts gzip with a q-value above 0.
 func acceptsGzip(r *http.Request) bool {
 	for _, p := range strings.Split(r.Header.Get("Accept-Encoding"), ",") {
-		p = strings.TrimSpace(p)
-		if p == "gzip" || strings.HasPrefix(p, "gzip;") && !strings.Contains(p, "q=0") {
-			return true
+		coding, params, _ := strings.Cut(p, ";")
+		if strings.TrimSpace(coding) != "gzip" {
+			continue
 		}
+		q := 1.0
+		for _, param := range strings.Split(params, ";") {
+			if v, ok := strings.CutPrefix(strings.TrimSpace(param), "q="); ok {
+				if f, err := strconv.ParseFloat(v, 64); err == nil {
+					q = f
+				}
+			}
+		}
+		return q > 0
 	}
 	return false
 }
@@ -538,18 +549,4 @@ func (s *Server) renderError(w http.ResponseWriter, r *http.Request, code int) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(code)
 	_, _ = w.Write(buf.Bytes())
-}
-
-func itoa(n int) string {
-	var b [20]byte
-	i := len(b)
-	if n == 0 {
-		return "0"
-	}
-	for n > 0 {
-		i--
-		b[i] = byte('0' + n%10)
-		n /= 10
-	}
-	return string(b[i:])
 }
