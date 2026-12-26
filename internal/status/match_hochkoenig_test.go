@@ -34,7 +34,7 @@ func TestHochkoenigRoutesMatchFixture(t *testing.T) {
 		}
 		for _, v := range r.Variants {
 			for _, s := range v.Steps {
-				for _, alt := range s.Any {
+				for _, alt := range allItems(s) {
 					for _, it := range alt {
 						if _, ok := Match(it, lifts, pistes); !ok {
 							t.Errorf("%s/%s: %s %q not found in status page", r.ID, v.ID, it.Kind, it.Name)

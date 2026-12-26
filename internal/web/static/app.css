@@ -170,12 +170,12 @@ ol.line li.piste .what { color: var(--muted); font-size: 15px; }
   border: 2px solid var(--paper); box-sizing: content-box;
 }
 /* black stays black in dark mode; a light rim keeps it visible, like the white edge on a real piste sign */
-li.black .disc { border-color: var(--p-black-edge); }
+li.black .disc, .part.black .disc { border-color: var(--p-black-edge); }
 ol.line li.black.piste::before { box-shadow: 0 0 0 1px var(--p-black-edge); }
 /* orange is too light for white figures: slate ink, in both themes */
-li.route-s .disc { color: #18232d; border-radius: 3px; transform: rotate(45deg); width: 20px; height: 20px; }
-li.route-s .disc span { display: block; transform: rotate(-45deg); line-height: 20px; }
-li.blue { --pc: var(--p-blue); } li.red { --pc: var(--p-red); } li.black { --pc: var(--p-black); } li.route-s { --pc: var(--p-route); }
+li.route-s .disc, .part.route-s .disc { color: #18232d; border-radius: 3px; transform: rotate(45deg); width: 20px; height: 20px; }
+li.route-s .disc span, .part.route-s .disc span { display: block; transform: rotate(-45deg); line-height: 20px; }
+li.blue, .part.blue { --pc: var(--p-blue); } li.red, .part.red { --pc: var(--p-red); } li.black, .part.black { --pc: var(--p-black); } li.route-s, .part.route-s { --pc: var(--p-route); }
 
 .state { font-size: 14px; color: var(--muted); }
 ol.line .state:not(.closed) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -184,6 +184,23 @@ ol.line .state:not(.closed) { position: absolute; width: 1px; height: 1px; overf
 /* either/or stop */
 li.alt .what { display: flex; flex-wrap: wrap; gap: 2px 10px; }
 li.alt .or { color: var(--muted); font-weight: 400; }
+
+/* optional route: a siding off the main line, dashed until you need it */
+ol.line li.option { min-height: 40px; }
+ol.line li.option .node::after {
+  content: ""; position: absolute; left: 10px; top: 50%; width: 22px; border-top: 2px dashed var(--stale);
+}
+ol.line li.option .what { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 5px 0 5px 4px; color: var(--muted); font-size: 14.5px; }
+ol.line li.option .part { display: inline-flex; align-items: center; gap: 7px; }
+ol.line li.option .disc { width: 20px; height: 20px; line-height: 20px; font-size: 11.5px; border-width: 1px; flex: none; }
+ol.line li.option .disc.bare { width: 11px; height: 11px; }
+ol.line li.option .route-s .disc { width: 16px; height: 16px; margin: 0 3px; }
+ol.line li.option .route-s .disc span { line-height: 16px; }
+ol.line li.option .state { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+ol.line li.option.take .node::after { border-top: 3px solid var(--ink); }
+ol.line li.option.take .what, ol.line li.option.take .state { color: var(--ink); font-weight: 600; }
+ol.line li.option.take .tag, ol.line li.option.take .hint { font-weight: 400; }
+.state.go { display: inline-flex; align-items: center; gap: 9px; }
 
 /* compact lift grid (routes without piste data) */
 ul.lifts { list-style: none; margin: 0 0 22px; padding: 0; columns: 2 230px; column-gap: 24px; }
@@ -308,3 +325,47 @@ ul.lifts li .state.closed { margin-left: auto; font-size: 13.5px; }
 .map .msg { display: grid; place-items: center; height: 100%; color: var(--muted); font-size: 14px; }
 .map-approx { color: var(--muted); font-size: 13px; margin: 6px 0 0; grid-column: 1 / -1; }
 footer time { font-variant-numeric: tabular-nums; }
+
+/* ---------- history page ---------- */
+/* Same drawing as the route diagram, but the line runs through time: solid green
+   while the circuit was open, broken red while it was closed. Newest on top. */
+.log { list-style: none; margin: 0; padding: 0; }
+.log li.day, .log li.at {
+  --above: var(--stale); --below: var(--stale);
+  display: grid; grid-template-columns: 2.9em 22px minmax(0, 1fr); column-gap: 12px; position: relative;
+}
+.log li.day { padding: 22px 0 8px; }
+.log li.day:first-child { padding-top: 0; }
+.log li.day h4 { grid-column: 3; margin: 0; font-size: 14.5px; font-weight: 600; color: var(--muted); }
+.log li.at { padding-bottom: 18px; }
+.log li.at:last-child { padding-bottom: 4px; }
+.log time { color: var(--muted); font-size: 14.5px; line-height: 24px; font-variant-numeric: tabular-nums; }
+.log .node { display: grid; place-items: center; height: 24px; position: relative; z-index: 1; }
+.log .node .lamp { width: 14px; height: 14px; border: 3px solid var(--paper); box-sizing: content-box; box-shadow: none; }
+/* only a lift or piste changed: a small stop on the line, no lamp */
+.log .node i { width: 12px; height: 3px; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+.rail { position: absolute; left: calc(2.9em + 12px + 8px); width: 6px; top: 0; bottom: 0; }
+.log li.at > .rail.up { bottom: auto; height: 12px; }
+.log li.at > .rail.down { top: 12px; }
+.rail.go { background: var(--go); }
+.rail.stop { background: repeating-linear-gradient(var(--stop) 0 6px, transparent 6px 11px); }
+.turn { font-family: "Barlow Condensed", sans-serif; font-weight: 600; font-size: 22px; line-height: 24px; margin: 0 0 4px; }
+.dirs-turn { margin: 0 0 6px; font-size: 15px; line-height: 24px; font-weight: 600; }
+.moves { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 15px; line-height: 24px; }
+.moves dt { color: var(--muted); }
+.moves dd { margin: 0; }
+.moves ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.moves li { display: inline-flex; align-items: center; gap: 7px; }
+.moves li.lift { font-weight: 600; }
+.moves .opt { color: var(--muted); font-weight: 400; }
+.moves.via { margin-top: 6px; }
+.moves .disc { flex: none; width: 24px; height: 24px; line-height: 24px; font-size: 12.5px; border: 0; }
+.moves li.black .disc { box-shadow: 0 0 0 1px var(--p-black-edge); }
+.moves li.route-s .disc { width: 18px; height: 18px; margin: 0 3px; }
+.moves li.route-s .disc span { line-height: 18px; }
+.log-more { margin: 14px 0 0; }
+.log-none { margin: 0 0 14px; color: var(--muted); }
+ul.keys .key-rail { position: relative; width: 6px; height: 22px; margin: 0 6px; flex: none; }
+ul.keys .key-rail .rail { left: 0; }
+@media (min-width: 980px) { .body > .history { grid-column: 1 / -1; } }
+@media (max-width: 420px) { .moves { grid-template-columns: minmax(0, 1fr); gap: 0; } .moves dd + dt { margin-top: 6px; } }

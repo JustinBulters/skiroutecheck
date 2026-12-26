@@ -69,6 +69,8 @@ type Config struct {
 	// HealthToken, when set, is required in the X-Health-Token header of
 	// /healthz/data; without it the endpoint answers 404.
 	HealthToken string
+	// History feeds /history; without it that page does not exist.
+	History *status.History
 }
 
 // Server is the HTTP handler of the site.
@@ -87,17 +89,25 @@ type Server struct {
 	csp          string
 	history      []release
 	healthToken  []byte
+	hist         *status.History
 
-	// Rendered page per language, so a burst of requests costs one render
-	// and one gzip per pageTTL instead of one per request.
+	// Rendered pages, so a burst of requests costs one render and one gzip
+	// per pageTTL instead of one per request.
 	pcMu    sync.Mutex
-	pc      map[string]*cachedPage
+	pc      map[pageKey]*cachedPage
 	renders atomic.Int64 // pages rendered; for tests
 }
 
 // pageTTL is how long a rendered page is reused. Data changes every few
 // hours; the page clock only needs to be roughly right.
 const pageTTL = 30 * time.Second
+
+// pageKey identifies a cached page. Every field has a small, fixed set of
+// values, so requests cannot grow the cache.
+type pageKey struct {
+	lang, tmpl string
+	all        string // /history: route id shown for the whole season
+}
 
 type cachedPage struct {
 	until    time.Time
@@ -122,7 +132,7 @@ func New(cfg Config) (*Server, error) {
 	s := &Server{
 		cat: cfg.Catalog, store: cfg.Store, version: cfg.Version, loc: cfg.Loc,
 		season: cfg.Season, log: cfg.Log, now: cfg.Now, tr: tr,
-		static: map[string]*asset{}, pc: map[string]*cachedPage{},
+		static: map[string]*asset{}, pc: map[pageKey]*cachedPage{}, hist: cfg.History,
 	}
 	if s.now == nil {
 		s.now = time.Now
@@ -237,6 +247,8 @@ func gz(b []byte) []byte {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", s.handlePage)
+	mux.HandleFunc("GET /history", s.handleHistory)
+	mux.HandleFunc("GET /history/{$}", s.handleHistory)
 	mux.HandleFunc("GET /robots.txt", s.handleRobots)
 	mux.HandleFunc("GET /healthz", s.handleHealth)
 	mux.HandleFunc("GET /healthz/data", s.handleDataHealth)
@@ -324,7 +336,13 @@ func (s *Server) secure(next http.Handler) http.Handler {
 func (s *Server) lang(r *http.Request) string { return negotiate(r.Header.Get("Accept-Language")) }
 
 func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
-	cp, err := s.cachedPage(s.lang(r))
+	lang := s.lang(r)
+	s.servePage(w, r, pageKey{lang: lang, tmpl: "page.html"}, func(now time.Time) any { return s.buildPage(lang, now) })
+}
+
+// servePage answers with the cached page for key, with ETag and gzip.
+func (s *Server) servePage(w http.ResponseWriter, r *http.Request, key pageKey, build func(now time.Time) any) {
+	cp, err := s.cachedPage(key, build)
 	if err != nil {
 		s.log.Error("render", "err", err)
 		s.renderError(w, r, http.StatusInternalServerError)
@@ -342,19 +360,19 @@ func (s *Server) handlePage(w http.ResponseWriter, r *http.Request) {
 	s.write(w, r, cp.body, cp.gz)
 }
 
-// cachedPage returns the rendered page for lang, rendering it at most once
+// cachedPage returns the rendered page for key, rendering it at most once
 // per pageTTL. Rendering happens under the lock, so concurrent requests for
 // an expired page wait for one render instead of each doing their own.
-func (s *Server) cachedPage(lang string) (*cachedPage, error) {
+func (s *Server) cachedPage(key pageKey, build func(now time.Time) any) (*cachedPage, error) {
 	now := s.now()
 	s.pcMu.Lock()
 	defer s.pcMu.Unlock()
-	if cp := s.pc[lang]; cp != nil && now.Before(cp.until) {
+	if cp := s.pc[key]; cp != nil && now.Before(cp.until) {
 		return cp, nil
 	}
 	s.renders.Add(1)
 	var buf bytes.Buffer
-	if err := s.tmpl.ExecuteTemplate(&buf, "page.html", s.buildPage(lang, now)); err != nil {
+	if err := s.tmpl.ExecuteTemplate(&buf, key.tmpl, build(now)); err != nil {
 		return nil, err
 	}
 	sum := sha256.Sum256(buf.Bytes())
@@ -364,7 +382,7 @@ func (s *Server) cachedPage(lang string) (*cachedPage, error) {
 		gz:    gz(buf.Bytes()),
 		etag:  `W/"` + hex.EncodeToString(sum[:8]) + `"`,
 	}
-	s.pc[lang] = cp
+	s.pc[key] = cp
 	return cp, nil
 }
 

@@ -73,7 +73,7 @@ type routeView struct {
 type variantView struct {
 	Label routes.Text
 	Light status.Light
-	Note  sub // set when the resort's own status overrules the lifts and pistes
+	Note  sub // how to read the diagram: an optional route is needed, or the resort's own status decided
 	Items []lineItem
 }
 
@@ -82,6 +82,12 @@ type lineItem struct {
 	State                           string // open, closed, limited, unknown
 	Lamp                            string // go, stop, or "" (grey) when data is stale
 	Alts                            []string
+
+	// Optional routes (Kind "option"): shown under the step they can replace.
+	Parts []lineItem  // the lifts and pistes of the option, or of a suggested extra run
+	Hint  routes.Text // e.g. "ride the gondola down"
+	Take  bool        // the circuit is only open because of this option
+	Extra bool        // a run the resort suggests on top of the circuit, not a replacement
 }
 
 // sub is a translatable sentence: key + args, plus an optional bold name.
@@ -234,6 +240,8 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 		}
 		if rs.Light == status.Grey {
 			vv.Light = status.Grey
+		} else if vs.Open && vs.ItemsOpen && len(vs.Replaced) > 0 {
+			vv.Note = sub{Key: "variant.option"}
 		} else if vs.Official != "" && vs.Open != vs.ItemsOpen {
 			key := "variant.official.closed"
 			if vs.Open {
@@ -242,6 +250,12 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 			vv.Note = sub{Key: key, Args: kv("resort", res.ShortName)}
 		}
 		for _, st := range vs.Steps {
+			if st.Extra {
+				li := optionItem(st.Alts[0], nil, st.Open, false)
+				li.Extra = true
+				vv.Items = append(vv.Items, li)
+				continue
+			}
 			if len(st.Alts) > 1 {
 				li := lineItem{Kind: "lift", State: "closed"}
 				if st.Open {
@@ -258,20 +272,16 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 					}
 				}
 				vv.Items = append(vv.Items, li)
-				continue
+			} else {
+				for _, it := range st.Alts[0] {
+					if it.Kind == "piste" {
+						v.LiftsOnly = false
+					}
+					vv.Items = append(vv.Items, facilityItem(it))
+				}
 			}
-			for _, it := range st.Alts[0] {
-				if it.Kind == "piste" {
-					v.LiftsOnly = false
-				}
-				lvl := it.Level
-				if lvl == "route" {
-					lvl = "route-s"
-				}
-				vv.Items = append(vv.Items, lineItem{
-					Kind: it.Kind, Name: it.Name, Code: it.Code, Number: it.Number,
-					Level: lvl, State: string(it.State),
-				})
+			for _, o := range st.Options {
+				vv.Items = append(vv.Items, optionItem(o.Items, o.Note, o.Open, o.Used && vs.Open))
 			}
 		}
 		for i := range vv.Items {
@@ -301,11 +311,21 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 		v.StaleNote = sub{Key: key, Args: kv("resort", res.ShortName, "time", rv.Fetched, "next", p.Next)}
 	case len(rs.Variants) > 1:
 		v.Sub = sub{Key: "sub.variants", Args: kv("n", openVariants)}
+		for _, vs := range rs.Variants {
+			if vs.Open && len(vs.Replaced) > 0 {
+				v.Sub.Key = "sub.variants.option"
+			}
+		}
 	case rs.Light == status.Green:
 		vs := rs.Variants[0]
-		if vs.Pistes == 0 {
+		switch {
+		case len(vs.Replaced) > 0:
+			v.Sub = sub{Key: "sub.option", Name: problemName(vs.Replaced[0]), More: len(vs.Replaced) + len(vs.Skipped) - 1}
+		case len(vs.Skipped) > 0:
+			v.Sub = sub{Key: "sub.skipped", Name: problemName(vs.Skipped[0]), More: len(vs.Skipped) - 1}
+		case vs.Pistes == 0:
 			v.Sub = sub{Key: "sub.allopen.lifts", Args: kv("lifts", vs.Lifts)}
-		} else {
+		default:
 			v.Sub = sub{Key: "sub.allopen", Args: kv("lifts", vs.Lifts, "pistes", vs.Pistes)}
 		}
 	default:
@@ -322,11 +342,7 @@ func (s *Server) routeView(rs status.RouteStatus, res routes.Resort, rv resortVi
 		case scrape.Unknown:
 			key = "sub.unknown"
 		}
-		name := first.Label()
-		if first.Kind == "piste" && first.Name == "" {
-			name = "Piste " + first.Number // same word in nl, en and de
-		}
-		v.Sub = sub{Key: key, Name: name, State: string(first.State), More: len(probs) - 1}
+		v.Sub = sub{Key: key, Name: problemName(first), State: string(first.State), More: len(probs) - 1}
 	}
 	return v
 }
@@ -337,4 +353,36 @@ func capitalize(s string) string {
 		return s
 	}
 	return string(unicode.ToUpper(r)) + s[n:]
+}
+
+// facilityItem is one lift or piste as a row of the diagram.
+func facilityItem(it status.ItemStatus) lineItem {
+	lvl := it.Level
+	if lvl == "route" {
+		lvl = "route-s"
+	}
+	return lineItem{
+		Kind: it.Kind, Name: it.Name, Code: it.Code, Number: it.Number,
+		Level: lvl, State: string(it.State),
+	}
+}
+
+// optionItem is an optional route as one row of the diagram.
+func optionItem(items []status.ItemStatus, hint routes.Text, open, take bool) lineItem {
+	li := lineItem{Kind: "option", State: "closed", Hint: hint, Take: take}
+	if open {
+		li.State = "open"
+	}
+	for _, it := range items {
+		li.Parts = append(li.Parts, facilityItem(it))
+	}
+	return li
+}
+
+// problemName is a closed item as named in the line under the route name.
+func problemName(it status.ItemStatus) string {
+	if it.Kind == "piste" && it.Name == "" {
+		return "Piste " + it.Number // same word in nl, en and de
+	}
+	return it.Label()
 }

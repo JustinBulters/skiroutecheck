@@ -3,8 +3,8 @@
 // Configuration (environment):
 //
 //	LISTEN_ADDR     address to listen on            (default ":8080")
-//	DATA_DIR        directory for cache.json         (default "./data")
-//	FETCH_INTERVAL  time between fetches             (default "2h", minimum 15m)
+//	DATA_DIR        directory for cache.json and history.json (default "./data")
+//	FETCH_INTERVAL  time between fetches             (default "30m", minimum 15m)
 //	SEASON          fetch window "MM-DD..MM-DD"      (default "11-20..04-30")
 //	HEALTH_TOKEN    optional; when set, /healthz/data requires the header
 //	                "X-Health-Token: <token>" and answers 404 otherwise
@@ -64,7 +64,7 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	interval, err := time.ParseDuration(env("FETCH_INTERVAL", "2h"))
+	interval, err := time.ParseDuration(env("FETCH_INTERVAL", "30m"))
 	if err != nil || interval < 15*time.Minute {
 		return fmt.Errorf("FETCH_INTERVAL must be a duration of at least 15m")
 	}
@@ -79,6 +79,7 @@ func run(log *slog.Logger) error {
 
 	dataDir := env("DATA_DIR", "./data")
 	store := status.NewStore(filepath.Join(dataDir, "cache.json"))
+	var history *status.History
 	demo := os.Getenv("DEMO_DIR")
 	if demo != "" {
 		store = status.NewStore("")
@@ -86,6 +87,7 @@ func run(log *slog.Logger) error {
 			return fmt.Errorf("demo: %w", err)
 		}
 		log.Warn("DEMO MODE: serving recorded fixtures, not fetching")
+		history = demoHistory(store, cat, season, loc)
 	} else {
 		if err := os.MkdirAll(dataDir, 0o750); err != nil {
 			return err
@@ -93,11 +95,12 @@ func run(log *slog.Logger) error {
 		if err := store.Load(); err != nil {
 			log.Warn("ignoring unreadable cache", "err", err)
 		}
+		history = openHistory(dataDir, cat, season, loc, log)
 	}
 
 	srv, err := web.New(web.Config{
 		Catalog: cat, Store: store, Version: version, Loc: loc, Season: season, Log: log,
-		HealthToken: os.Getenv("HEALTH_TOKEN"),
+		HealthToken: os.Getenv("HEALTH_TOKEN"), History: history,
 	})
 	if err != nil {
 		return err
@@ -115,6 +118,7 @@ func run(log *slog.Logger) error {
 			Season:   season,
 			Loc:      loc,
 			Log:      log,
+			History:  history,
 		}
 		go sched.Run(ctx)
 	}
@@ -144,6 +148,14 @@ func run(log *slog.Logger) error {
 	sctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return hs.Shutdown(sctx)
+}
+
+func openHistory(dataDir string, cat *routes.Catalog, season status.Season, loc *time.Location, log *slog.Logger) *status.History {
+	h := status.NewHistory(filepath.Join(dataDir, "history.json"), cat, season, loc)
+	if err := h.Load(); err != nil {
+		log.Error("starting with an empty history", "err", err)
+	}
+	return h
 }
 
 func healthcheck() int {

@@ -32,7 +32,7 @@ func TestMatchSaalbachChallenge(t *testing.T) {
 		n := 0
 		for _, v := range r.Variants {
 			for _, s := range v.Steps {
-				for _, alt := range s.Any {
+				for _, alt := range allItems(s) {
 					for _, it := range alt {
 						n++
 						if _, ok := Match(it, lifts, pistes); !ok {

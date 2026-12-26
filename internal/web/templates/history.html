@@ -1,0 +1,72 @@
+{{define "history.html"}}{{template "head" .}}
+<div class="layout">
+
+<div class="lead">
+  <h1 data-t="hist.title">{{.T "hist.title"}}</h1>
+  <p><span data-t="hist.lead">{{.T "hist.lead"}}</span>{{if .Recorded}} {{template "dated" .Recorded}}{{end}}{{if .NoRecording}} <span data-t="hist.never">{{.T "hist.never"}}</span>{{end}}</p>
+</div>
+
+<aside class="legend" aria-label="{{.T "legend"}}" data-t-aria="legend">
+  <h2 data-t="hist.line">{{.T "hist.line"}}</h2>
+  <ul class="keys">
+    <li><span class="key-rail" aria-hidden="true"><span class="rail go"></span></span><span data-t="hist.line.go">{{.T "hist.line.go"}}</span></li>
+    <li><span class="key-rail" aria-hidden="true"><span class="rail stop"></span></span><span data-t="hist.line.stop">{{.T "hist.line.stop"}}</span></li>
+  </ul>
+  <h2 data-t="legend.pistes">{{.T "legend.pistes"}}</h2>
+  <ul class="keys discs">
+    <li class="blue"><span class="disc"></span><span data-t="legend.blue">{{.T "legend.blue"}}</span></li>
+    <li class="red"><span class="disc"></span><span data-t="legend.red">{{.T "legend.red"}}</span></li>
+    <li class="black"><span class="disc"></span><span data-t="legend.black">{{.T "legend.black"}}</span></li>
+    <li class="route-s"><span class="disc"></span><span data-t="legend.route">{{.T "legend.route"}}</span></li>
+  </ul>
+  <h2 data-t="hist.times">{{.T "hist.times"}}</h2>
+  <p class="next" data-t="hist.times.text">{{.T "hist.times.text"}}</p>
+</aside>
+
+<main class="routes">
+{{range .Sections}}
+<section class="resort" aria-labelledby="r-{{.ID}}">
+  <h2 id="r-{{.ID}}">{{.Name}}</h2>
+  {{range .Routes}}{{template "histroute" (pair $.Base .)}}{{end}}
+</section>
+{{end}}
+</main>
+
+</div>
+{{template "foot" .}}{{end}}
+
+{{define "dated"}}<span data-day="{{.ISO}}"{{if .Rel}} data-day-rel="{{.Rel}}"{{end}}{{if .Cap}} data-day-cap{{end}}{{if .Key}} data-since="{{.Key}}"{{end}}{{if .Args}} data-a="{{.Args}}"{{end}}>{{.Text}}</span>{{end}}
+
+{{define "histroute"}}{{$p := .P}}{{$r := .R}}
+<details class="route" id="{{$r.ID}}"{{if $r.Open}} open{{end}}>
+  <summary>
+    {{if $r.Lamps}}<span class="lamp pair" role="img" aria-label="{{$p.T (print "legend." $r.Light)}}" data-t-aria="legend.{{$r.Light}}">{{range $r.Lamps}}<i class="{{.}}"></i>{{end}}</span>
+    {{else}}<span class="lamp {{$r.Light}}" role="img" aria-label="{{$p.T (print "legend." $r.Light)}}" data-t-aria="legend.{{$r.Light}}"></span>{{end}}
+    <span>
+      <h3 class="name">{{$r.Name}}</h3>
+      <span class="sub">{{if $r.Since}}{{template "dated" $r.Since}}{{else}}<span data-t="{{$r.SubKey}}">{{$p.T $r.SubKey}}</span>{{end}}</span>
+    </span>
+    <span class="figs"><strong>{{$r.Count}}</strong><br><span data-t="hist.count" data-a="{{$r.CountArgs}}">{{$p.T "hist.count" "n" $r.Count}}</span></span>
+  </summary>
+  <div class="body">
+    <div class="history">
+      {{if not $r.Rows}}<p class="log-none" data-t="hist.none">{{$p.T "hist.none"}}</p>
+      {{else}}<ol class="log">
+        {{range $r.Rows}}{{if .Day}}<li class="day"><h4>{{template "dated" .Day}}</h4><span class="rail {{.Light}}" aria-hidden="true"></span></li>
+        {{else}}<li class="at"><time datetime="{{.At}}">{{.Time}}</time><span class="node" aria-hidden="true">{{if .Changed}}<span class="lamp {{.Light}}"></span>{{else}}<i></i>{{end}}</span><div>
+          {{if .Changed}}{{if eq .Light "go"}}<p class="turn" data-t="hist.turn.open">{{$p.T "hist.turn.open"}}</p>{{else}}<p class="turn" data-t="hist.turn.closed">{{$p.T "hist.turn.closed"}}</p>{{end}}{{end}}
+          {{if .Dirs}}<p class="dirs-turn">{{range $i, $d := .Dirs}}{{if $i}}<br>{{end}}<span data-tx="{{$p.TXJ $d.Label}}">{{$p.TX $d.Label}}</span> {{if $d.Open}}<span data-t="state.open">{{$p.T "state.open"}}</span>{{else}}<span data-t="state.closed">{{$p.T "state.closed"}}</span>{{end}}{{end}}</p>{{end}}
+          {{if .Moves}}<dl class="moves">{{range .Moves}}<dt data-t="hist.moved.{{.State}}">{{$p.T (print "hist.moved." .State)}}</dt><dd><ul>{{range .Items}}{{template "histitem" (pair $p .)}}{{end}}</ul></dd>{{end}}</dl>{{end}}
+          {{if .Via}}<dl class="moves via"><dt data-t="hist.via">{{$p.T "hist.via"}}</dt><dd><ul>{{range .Via}}{{template "histitem" (pair $p .)}}{{end}}</ul></dd></dl>{{end}}
+        </div><span class="rail up {{.Light}}" aria-hidden="true"></span><span class="rail down {{.Below}}" aria-hidden="true"></span></li>
+        {{end}}{{end}}
+      </ol>{{end}}
+      {{if $r.More}}<p class="log-more"><a class="btn" href="/history?all={{$r.ID}}#{{$r.ID}}"><span data-t="hist.more">{{$p.T "hist.more"}}</span></a></p>{{end}}
+    </div>
+  </div>
+</details>
+{{end}}
+
+{{define "histitem"}}{{$p := .P}}{{with .R}}{{if eq .Kind "lift"}}<li class="lift">{{.Name}}{{template "histopt" (pair $p .)}}</li>{{else}}<li class="{{.Level}}"><span class="disc"{{if .HideDisc}} aria-hidden="true"{{end}}>{{if eq .Level "route-s"}}<span>{{.Number}}</span>{{else}}{{.Number}}{{end}}</span>{{.Name}}{{template "histopt" (pair $p .)}}</li>{{end}}{{end}}{{end}}
+
+{{define "histopt"}}{{if .R.Optional}} <span class="opt" data-t="hist.optional">{{.P.T "hist.optional"}}</span>{{end}}{{end}}

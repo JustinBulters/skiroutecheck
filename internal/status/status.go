@@ -13,8 +13,8 @@ import (
 type Light string
 
 const (
-	Green Light = "go"    // every required lift and piste is open
-	Red   Light = "stop"  // at least one required lift or piste is not open
+	Green Light = "go"    // the whole circuit can be skied, if need be via an optional route
+	Red   Light = "stop"  // a required lift or piste is not open and nothing replaces it
 	Grey  Light = "stale" // no data, or data older than StaleAfter
 )
 
@@ -31,10 +31,21 @@ type ItemStatus struct {
 // Open reports whether the item is fully open.
 func (i ItemStatus) Open() bool { return i.State == scrape.Open }
 
-// StepStatus is one step: open when any alternative is fully open.
+// StepStatus is one step: open when any alternative is fully open, or when an
+// option replaces it.
 type StepStatus struct {
-	Alts [][]ItemStatus
-	Open bool
+	Alts    [][]ItemStatus
+	Options []OptionStatus
+	Extra   bool // only a suggestion; never decides the light
+	Open    bool
+}
+
+// OptionStatus is one optional route of a step.
+type OptionStatus struct {
+	Items []ItemStatus
+	Note  routes.Text
+	Open  bool
+	Used  bool // the step is only open because of this option
 }
 
 // VariantStatus is the evaluation of one variant (direction).
@@ -43,7 +54,7 @@ type VariantStatus struct {
 	Label routes.Text
 	Steps []StepStatus
 	Open  bool
-	// ItemsOpen: every step is open. Open equals ItemsOpen unless the
+	// ItemsOpen: every step is open, optional routes included. Open equals ItemsOpen unless the
 	// resort's own status for this variant decided (Official is set).
 	ItemsOpen bool
 	// Official is the resort's own state for this variant ("" when the
@@ -51,7 +62,9 @@ type VariantStatus struct {
 	// route expects one but the resort data does not have it.
 	Official        scrape.State
 	OfficialMissing bool
-	Problems        []ItemStatus // items that are not open, in route order, de-duplicated
+	Problems        []ItemStatus // items that keep the variant closed, in route order, de-duplicated
+	Replaced        []ItemStatus // closed items that an open option replaces
+	Skipped         []ItemStatus // closed pistes without an option, where the choice of pistes is free
 	Lifts           int          // number of distinct lifts in this variant
 	Pistes          int          // number of distinct pistes in this variant
 }
@@ -74,7 +87,7 @@ func Evaluate(r routes.Route, snap *scrape.Snapshot, now time.Time) RouteStatus 
 	}
 	anyOpen, allOpen := false, len(r.Variants) > 0
 	for _, v := range r.Variants {
-		vs := evalVariant(v, lifts, pistes)
+		vs := evalVariant(v, r.FreePistes, lifts, pistes)
 		applyOfficial(&vs, v, tours)
 		anyOpen = anyOpen || vs.Open
 		allOpen = allOpen && vs.Open
@@ -95,21 +108,19 @@ func Evaluate(r routes.Route, snap *scrape.Snapshot, now time.Time) RouteStatus 
 	return rs
 }
 
-func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) VariantStatus {
+func evalVariant(v routes.Variant, freePistes bool, lifts, pistes map[string]scrape.Facility) VariantStatus {
 	vs := VariantStatus{ID: v.ID, Label: v.Label, Open: true, ItemsOpen: true}
-	seenProblem := map[string]bool{}
 	seenItem := map[string]bool{}
 	for _, step := range v.Steps {
-		ss := StepStatus{}
+		ss := StepStatus{Extra: step.Extra}
+		liftsOpen := false // some alternative has all its lifts open
 		for _, alt := range step.Any {
-			altOpen := true
-			var items []ItemStatus
+			items, altOpen, altLifts := lookup(alt, lifts, pistes)
+			ss.Alts = append(ss.Alts, items)
+			ss.Open = ss.Open || altOpen
+			liftsOpen = liftsOpen || altLifts
 			for _, it := range alt {
-				is := ItemStatus{Item: it, State: scrape.Unknown}
-				if f, ok := Match(it, lifts, pistes); ok {
-					is.State, is.Matched = f.State, f.Name
-				}
-				if key := itemKey(it); !seenItem[key] {
+				if key := itemKey(it); !step.Extra && !seenItem[key] {
 					seenItem[key] = true
 					if it.Kind == "lift" {
 						vs.Lifts++
@@ -117,26 +128,63 @@ func evalVariant(v routes.Variant, lifts, pistes map[string]scrape.Facility) Var
 						vs.Pistes++
 					}
 				}
-				altOpen = altOpen && is.Open()
-				items = append(items, is)
 			}
-			ss.Alts = append(ss.Alts, items)
-			ss.Open = ss.Open || altOpen
 		}
-		if !ss.Open {
+		used := ss.Open || ss.Extra // nothing to replace
+		for _, o := range step.Options {
+			items, open, _ := lookup(o.Items, lifts, pistes)
+			ss.Options = append(ss.Options, OptionStatus{Items: items, Note: o.Note, Open: open, Used: open && !used})
+			used = used || open
+		}
+		switch {
+		case ss.Open || ss.Extra:
+		case used:
+			ss.Open = true
+			vs.Replaced = appendClosed(vs.Replaced, ss.Alts)
+		case freePistes && liftsOpen:
+			ss.Open = true
+			vs.Skipped = appendClosed(vs.Skipped, ss.Alts)
+		default:
 			vs.Open, vs.ItemsOpen = false, false
-			for _, alt := range ss.Alts {
-				for _, is := range alt {
-					if key := itemKey(is.Item); !is.Open() && !seenProblem[key] {
-						seenProblem[key] = true
-						vs.Problems = append(vs.Problems, is)
-					}
-				}
-			}
+			vs.Problems = appendClosed(vs.Problems, ss.Alts)
 		}
 		vs.Steps = append(vs.Steps, ss)
 	}
 	return vs
+}
+
+// lookup finds the state of every item. open: all items are open; liftsOpen:
+// all lifts among them are.
+func lookup(in []routes.Item, lifts, pistes map[string]scrape.Facility) (items []ItemStatus, open, liftsOpen bool) {
+	open, liftsOpen = true, true
+	for _, it := range in {
+		is := ItemStatus{Item: it, State: scrape.Unknown}
+		if f, ok := Match(it, lifts, pistes); ok {
+			is.State, is.Matched = f.State, f.Name
+		}
+		if !is.Open() {
+			open = false
+			liftsOpen = liftsOpen && it.Kind != "lift"
+		}
+		items = append(items, is)
+	}
+	return items, open, liftsOpen
+}
+
+// appendClosed adds the items of alts that are not open and not in list yet.
+func appendClosed(list []ItemStatus, alts [][]ItemStatus) []ItemStatus {
+	for _, alt := range alts {
+		for _, is := range alt {
+			known := is.Open()
+			for _, have := range list {
+				known = known || itemKey(have.Item) == itemKey(is.Item)
+			}
+			if !known {
+				list = append(list, is)
+			}
+		}
+	}
+	return list
 }
 
 // itemKey identifies an item for de-duplication within a variant.
@@ -210,8 +258,12 @@ func Unmatched(rs RouteStatus) []string {
 			}
 		}
 		for _, st := range v.Steps {
-			for _, alt := range st.Alts {
-				for _, it := range alt {
+			lists := append([][]ItemStatus{}, st.Alts...)
+			for _, o := range st.Options {
+				lists = append(lists, o.Items)
+			}
+			for _, items := range lists {
+				for _, it := range items {
 					if it.Matched != "" {
 						continue
 					}

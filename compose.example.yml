@@ -47,7 +47,7 @@ services:
     volumes:
       - ./data:/data
     environment:
-      FETCH_INTERVAL: "2h"
+      FETCH_INTERVAL: "30m"
       SEASON: "11-20..04-30"
       # Optional: require "X-Health-Token: <token>" on /healthz/data (404 otherwise).
       # Set the same header in your uptime monitor. /healthz stays public.

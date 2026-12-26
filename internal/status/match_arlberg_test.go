@@ -37,7 +37,7 @@ func TestArlbergRoutesMatchFixtures(t *testing.T) {
 		n++
 		for _, v := range r.Variants {
 			for _, s := range v.Steps {
-				for _, alt := range s.Any {
+				for _, alt := range allItems(s) {
 					for _, it := range alt {
 						if _, ok := Match(it, lifts, pistes); !ok {
 							t.Errorf("route %s: %s %q (%s) not found in Arlberg data", r.ID, it.Kind, it.Name, it.Number)
@@ -50,4 +50,13 @@ func TestArlbergRoutesMatchFixtures(t *testing.T) {
 	if n < 2 {
 		t.Errorf("expected at least 2 arlberg routes, found %d", n)
 	}
+}
+
+// allItems lists every alternative and every optional route of a step.
+func allItems(s routes.Step) [][]routes.Item {
+	out := append([][]routes.Item{}, s.Any...)
+	for _, o := range s.Options {
+		out = append(out, o.Items)
+	}
+	return out
 }

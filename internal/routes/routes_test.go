@@ -32,6 +32,15 @@ func loadRoute(t *testing.T, route string) error {
 	return err
 }
 
+// A variant made only of suggestions would always be green.
+func TestValidateOnlyExtraSteps(t *testing.T) {
+	err := loadRoute(t, `{"id":"x","name":"X","resort":"a","official_url":"https://a.example/x","variants":[{"id":"m","steps":[
+		{"extra":true,"any":[[{"kind":"lift","name":"L1"}]]}]}]}`)
+	if err == nil || !strings.Contains(err.Error(), "only extra steps") {
+		t.Fatalf("got %v", err)
+	}
+}
+
 func TestValidate(t *testing.T) {
 	ok := `{"id":"x","name":"X","resort":"a","official_url":"https://a.example/x","variants":[{"id":"m","steps":[
 		{"any":[[{"kind":"lift","name":"L1"}]]},
@@ -46,6 +55,9 @@ func TestValidate(t *testing.T) {
 		"unnamed lift":     {`"name":"L1"`, `"name":""`, "without name"},
 		"unnumbered piste": {`"number":"3",`, ``, "without name"},
 		"bad kind":         {`"kind":"lift"`, `"kind":"gondola"`, "kind"},
+		"empty option":     {`{"any":[[{"kind":"lift"`, `{"options":[{"items":[]}],"any":[[{"kind":"lift"`, "empty alternative"},
+		"bad option item":  {`{"any":[[{"kind":"lift"`, `{"options":[{"items":[{"kind":"lift","name":""}]}],"any":[[{"kind":"lift"`, "without name"},
+		"extra + option":   {`{"any":[[{"kind":"lift"`, `{"extra":true,"options":[{"items":[{"kind":"lift","name":"O"}]}],"any":[[{"kind":"lift"`, "extra step"},
 	} {
 		bad := strings.Replace(ok, c.from, c.to, 1)
 		if bad == ok {

@@ -48,6 +48,18 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Monzabonsee",
+                  "number": "180",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -92,6 +104,18 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Familienabfahrt",
+                  "number": "123",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -130,6 +154,18 @@
                 "level": "route"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Madloch - Zug",
+                  "number": "172",
+                  "level": "route"
+                }
+              ]
+            }
           ]
         },
         {

@@ -14,6 +14,7 @@
   "official_url": "https://www.saalbach.com/en/winter/activities/the-challenge_a_1721",
   "map_url": "https://www.saalbach.com/en/winter/ski-resort/piste-map",
   "geojson": "the-challenge.geojson",
+  "free_pistes": true,
   "variants": [
     {
       "id": "main",
@@ -44,6 +45,18 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "2",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -286,6 +299,34 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "155",
+                  "level": "blue"
+                }
+              ]
+            },
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "156",
+                  "level": "blue"
+                },
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "166",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -298,6 +339,18 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "152",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -597,6 +650,24 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "80",
+                  "level": "blue"
+                },
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "82",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -667,6 +738,18 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "50",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -679,6 +762,18 @@
                 "level": "blue"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "50",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -848,6 +943,18 @@
                 "level": "black"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "",
+                  "number": "1",
+                  "level": "red"
+                }
+              ]
+            }
           ]
         },
         {
@@ -866,8 +973,8 @@
     }
   ],
   "note": {
-    "nl": "Liften en pistes volgens de officiële lijst (saalbach.com en fieberbrunn.com, december 2026). De resort meldt pistes alleen met hun nummer. Volgens de resort telt de challenge ook als een losse lift niet draait; hier is de ronde pas groen als alles open is.",
-    "en": "Lifts and pistes follow the official list (saalbach.com and fieberbrunn.com, December 2026). The resort lists pistes by number only. The resort still counts the challenge as done if a single lift isn't running; here the circuit is only green when everything is open.",
-    "de": "Lifte und Pisten laut offizieller Liste (saalbach.com und fieberbrunn.com, Dezember 2026). Das Skigebiet führt Pisten nur mit Nummer. Laut Skigebiet zählt die Challenge auch, wenn einzelne Lifte nicht fahren; hier ist die Runde erst grün, wenn alles offen ist."
+    "nl": "Het doel is alle liften van de lijst op één dag. Welke pistes je daartussen neemt, laat de resort aan jou over. Daarom bepalen hier alleen de liften het licht; de pistes zijn de voorgestelde lijn (saalbach.com en fieberbrunn.com, december 2026).",
+    "en": "The goal is to ride every lift on the list in one day. The resort leaves the pistes in between up to you, so only the lifts decide the light here. The pistes are the suggested line (saalbach.com and fieberbrunn.com, December 2026).",
+    "de": "Ziel ist, alle Lifte der Liste an einem Tag zu fahren. Welche Pisten du dazwischen nimmst, überlässt dir das Skigebiet. Deshalb entscheiden hier nur die Lifte über das Licht; die Pisten sind der Vorschlag (saalbach.com und fieberbrunn.com, Dezember 2026)."
   }
 }

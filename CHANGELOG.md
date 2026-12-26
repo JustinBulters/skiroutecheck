@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Optional routes: a step of a circuit can have optional lifts/pistes with the same start and end, taken from the official maps. They are always shown in the line diagram. When the official line is closed and an optional route is open, the circuit stays green, the card says "open via an optional route" and the diagram marks which one to take.
+- Runs a resort only suggests on top of a circuit (3 Vallées: Téléphone, Combe Saulire) are shown as "Extra" and never count.
+- `/history`: per route, when the circuit (or a direction) opened or closed and which lifts and pistes changed. The last 14 days, or the whole season for one route. Only checks between 09:30 and 15:30 are compared, so the normal evening closing does not show up. Nothing links to the page. Recording starts with this version and is kept in `/data/history.json`.
+
+### Changed
+- The Challenge: only the lifts decide the light, because the resort leaves the choice of pistes to the skier ("The choice of slopes between lift rides is entirely up to you", fieberbrunn.com). Closed pistes are still shown.
+- Resort data is fetched every 30 minutes instead of every 2 hours (default of `FETCH_INTERVAL`). A compose file that sets `FETCH_INTERVAL: "2h"` keeps the old interval until you change it.
+- `/healthz/data` also reports optional routes that no longer match the resort's data.
+
 ### Security
 - Updated Go to 1.27.5 and `golang.org/x/net` to 0.65.0, which fix four vulnerabilities in Go's HTTP and JSON code (GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052). The Docker build image is pinned to the matching Go 1.27.5 version.
 
