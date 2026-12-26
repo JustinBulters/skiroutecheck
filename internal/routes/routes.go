@@ -3,13 +3,16 @@
 // A route has one or more variants (e.g. the two directions of the
 // Königstour). A variant is an ordered list of steps; a step is satisfied
 // when ANY of its alternatives is open (Weisse Ring: Seekopfbahn or
-// Zürserseebahn). An item is one lift or one piste.
+// Zürserseebahn). A step can also have options: optional routes that are not
+// on the official line but replace it when it is closed. An item is one lift
+// or one piste.
 package routes
 
 import (
 	"bytes"
 	"embed"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io/fs"
 	"sort"
@@ -40,9 +43,22 @@ type Item struct {
 	Match  []string `json:"match,omitempty"`  // extra names to match against resort data
 }
 
-// Step is satisfied when any one of its alternatives is fully open.
+// Step is satisfied when any one of its alternatives is fully open, or else
+// when one of its options is.
 type Step struct {
 	Any [][]Item `json:"any"`
+	// Options are optional routes with the same start and end as the step.
+	// The page always shows them, and says so when the circuit needs one.
+	Options []Option `json:"options,omitempty"`
+	// Extra marks a run the resort only suggests on top of the circuit. It is
+	// shown as optional and never decides the light.
+	Extra bool `json:"extra,omitempty"`
+}
+
+// Option is one optional route: all its items must be open.
+type Option struct {
+	Items []Item `json:"items"`
+	Note  Text   `json:"note,omitempty"` // e.g. "ride the gondola down"
 }
 
 // Variant is one way of skiing the route (direction or version).
@@ -73,8 +89,11 @@ type Route struct {
 	Note        Text    `json:"note,omitempty"`
 	// AllVariants: the route is only open when every variant is open (e.g. the
 	// two halves of a circuit). Default: one open variant is enough.
-	AllVariants bool      `json:"all_variants,omitempty"`
-	Variants    []Variant `json:"variants"`
+	AllVariants bool `json:"all_variants,omitempty"`
+	// FreePistes: the resort leaves the choice of pistes to the skier (The
+	// Challenge), so a closed piste is shown but only lifts decide the light.
+	FreePistes bool      `json:"free_pistes,omitempty"`
+	Variants   []Variant `json:"variants"`
 }
 
 // Resort describes one ski area / data source.
@@ -159,24 +178,45 @@ func (c *Catalog) validate() error {
 			if len(v.Steps) == 0 {
 				return fmt.Errorf("route %q variant %q: no steps", r.ID, v.ID)
 			}
+			required := 0
 			for si, s := range v.Steps {
-				if len(s.Any) == 0 {
-					return fmt.Errorf("route %q step %d: empty", r.ID, si)
+				if err := s.validate(); err != nil {
+					return fmt.Errorf("route %q step %d: %w", r.ID, si, err)
 				}
-				for _, alt := range s.Any {
-					if len(alt) == 0 {
-						return fmt.Errorf("route %q step %d: empty alternative", r.ID, si)
-					}
-					for _, it := range alt {
-						if it.Kind != "lift" && it.Kind != "piste" {
-							return fmt.Errorf("route %q: item %q has kind %q", r.ID, it.Name, it.Kind)
-						}
-						// A piste may go by its number alone (Saalbach publishes no names).
-						if it.Name == "" && (it.Kind != "piste" || it.Number == "") {
-							return fmt.Errorf("route %q: item without name", r.ID)
-						}
-					}
+				if !s.Extra {
+					required++
 				}
+			}
+			if required == 0 {
+				return fmt.Errorf("route %q variant %q: only extra steps", r.ID, v.ID)
+			}
+		}
+	}
+	return nil
+}
+
+func (s Step) validate() error {
+	if len(s.Any) == 0 {
+		return errors.New("empty")
+	}
+	if s.Extra && len(s.Options) > 0 {
+		return errors.New("an extra step cannot have options")
+	}
+	lists := append([][]Item{}, s.Any...)
+	for _, o := range s.Options {
+		lists = append(lists, o.Items)
+	}
+	for _, items := range lists {
+		if len(items) == 0 {
+			return errors.New("empty alternative")
+		}
+		for _, it := range items {
+			if it.Kind != "lift" && it.Kind != "piste" {
+				return fmt.Errorf("item %q has kind %q", it.Name, it.Kind)
+			}
+			// A piste may go by its number alone (Saalbach publishes no names).
+			if it.Name == "" && (it.Kind != "piste" || it.Number == "") {
+				return errors.New("item without name")
 			}
 		}
 	}

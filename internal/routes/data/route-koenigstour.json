@@ -93,6 +93,18 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Ahornabfahrt",
+                  "number": "10a",
+                  "level": "red"
+                }
+              ]
+            }
           ]
         },
         {
@@ -191,13 +203,7 @@
                 "name": "Fellersbachabfahrt",
                 "number": "3",
                 "level": "red"
-              }
-            ]
-          ]
-        },
-        {
-          "any": [
-            [
+              },
               {
                 "kind": "piste",
                 "name": "Easy Route",
@@ -205,6 +211,24 @@
                 "level": "blue"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Schneebergabfahrt",
+                  "number": "1",
+                  "level": "blue"
+                },
+                {
+                  "kind": "piste",
+                  "name": "Ostabfahrt",
+                  "number": "1",
+                  "level": "black"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -294,6 +318,23 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Skiweg Bürglalm",
+                  "number": "14a",
+                  "level": "blue"
+                },
+                {
+                  "kind": "piste",
+                  "name": "Skiweg Zachhof-Babylift-Dorf",
+                  "level": "blue"
+                }
+              ]
+            }
           ]
         },
         {
@@ -338,6 +379,21 @@
                 "level": "red"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "lift",
+                  "name": "Sinalcobahn"
+                }
+              ],
+              "note": {
+                "nl": "met de gondel naar beneden",
+                "en": "ride the gondola down",
+                "de": "mit der Gondel talwärts"
+              }
+            }
           ]
         },
         {

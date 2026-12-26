@@ -4,7 +4,7 @@
 //
 //	LISTEN_ADDR     address to listen on            (default ":8080")
 //	DATA_DIR        directory for cache.json         (default "./data")
-//	FETCH_INTERVAL  time between fetches             (default "2h", minimum 15m)
+//	FETCH_INTERVAL  time between fetches             (default "30m", minimum 15m)
 //	SEASON          fetch window "MM-DD..MM-DD"      (default "11-20..04-30")
 //	HEALTH_TOKEN    optional; when set, /healthz/data requires the header
 //	                "X-Health-Token: <token>" and answers 404 otherwise
@@ -64,7 +64,7 @@ func run(log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	interval, err := time.ParseDuration(env("FETCH_INTERVAL", "2h"))
+	interval, err := time.ParseDuration(env("FETCH_INTERVAL", "30m"))
 	if err != nil || interval < 15*time.Minute {
 		return fmt.Errorf("FETCH_INTERVAL must be a duration of at least 15m")
 	}

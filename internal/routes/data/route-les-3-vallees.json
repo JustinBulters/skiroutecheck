@@ -14,9 +14,9 @@
   "official_url": "https://www.les3vallees.com/en/experiences/an-itinerary-to-challenge-your-friends",
   "map_url": "https://www.les3vallees.com/media/download/itineraires-3-vallees-entre-amis-et-bons-skieurs.pdf",
   "note": {
-    "nl": "Er is geen bewegwijzerde 3 Vallées-ronde. Dit is de officiële route voor goede skiërs van Les 3 Vallées (\"entre amis et bons skieurs\"), zonder de optionele couloirs (Téléphone, Tournier). Groene pistes staan als blauw. Alleen voor ervaren skiërs.",
-    "en": "There's no signposted 3 Vallées circuit. This is Les 3 Vallées' official itinerary for good skiers (\"entre amis et bons skieurs\"), without the optional couloirs (Téléphone, Tournier). Green pistes are shown as blue. Expert skiers only.",
-    "de": "Eine beschilderte 3-Vallées-Runde gibt es nicht. Dies ist die offizielle Route von Les 3 Vallées für gute Skifahrer (\"entre amis et bons skieurs\"), ohne die optionalen Couloirs (Téléphone, Tournier). Grüne Pisten erscheinen blau. Nur für Könner."
+    "nl": "Er is geen bewegwijzerde 3 Vallées-ronde. Dit is de officiële route voor goede skiërs van Les 3 Vallées (\"entre amis et bons skieurs\"). De Couloir Tournier mag in plaats van de Grand Couloir; wat er als extra bij staat, telt niet mee. Groene pistes staan als blauw. Alleen voor ervaren skiërs.",
+    "en": "There's no signposted 3 Vallées circuit. This is Les 3 Vallées' official itinerary for good skiers (\"entre amis et bons skieurs\"). The Couloir Tournier can replace the Grand Couloir; runs marked extra don't count. Green pistes are shown as blue. Expert skiers only.",
+    "de": "Eine beschilderte 3-Vallées-Runde gibt es nicht. Dies ist die offizielle Route von Les 3 Vallées für gute Skifahrer (\"entre amis et bons skieurs\"). Das Couloir Tournier kann das Grand Couloir ersetzen; als extra markierte Abfahrten zählen nicht. Grüne Pisten erscheinen blau. Nur für Könner."
   },
   "variants": [
     {
@@ -524,7 +524,51 @@
                 ]
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Couloir Tournier",
+                  "level": "black",
+                  "match": [
+                    "Meribel Valley: Couloir Tournier Vertical Xperience"
+                  ]
+                }
+              ]
+            }
           ]
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Téléphone",
+                "level": "black",
+                "match": [
+                  "Courchevel Valley: Téléphone"
+                ]
+              }
+            ]
+          ],
+          "extra": true
+        },
+        {
+          "any": [
+            [
+              {
+                "kind": "piste",
+                "name": "Combe Saulire",
+                "level": "red",
+                "match": [
+                  "Courchevel Valley: Combe Saulire"
+                ]
+              }
+            ]
+          ],
+          "extra": true
         },
         {
           "any": [
@@ -536,13 +580,7 @@
                 "match": [
                   "Meribel Valley: Mauduit - 1"
                 ]
-              }
-            ]
-          ]
-        },
-        {
-          "any": [
-            [
+              },
               {
                 "kind": "piste",
                 "name": "Mauduit 2",
@@ -550,13 +588,7 @@
                 "match": [
                   "Meribel Valley: Mauduit - 2"
                 ]
-              }
-            ]
-          ]
-        },
-        {
-          "any": [
-            [
+              },
               {
                 "kind": "piste",
                 "name": "Mauduit 3",
@@ -566,6 +598,44 @@
                 ]
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Chamois 1",
+                  "level": "red",
+                  "match": [
+                    "Meribel Valley: Chamois - 1"
+                  ]
+                },
+                {
+                  "kind": "piste",
+                  "name": "Chamois 2",
+                  "level": "red",
+                  "match": [
+                    "Meribel Valley: Chamois - 2"
+                  ]
+                },
+                {
+                  "kind": "piste",
+                  "name": "Rhodos",
+                  "level": "blue",
+                  "match": [
+                    "Meribel Valley: Rhodos"
+                  ]
+                },
+                {
+                  "kind": "piste",
+                  "name": "Doron",
+                  "level": "blue",
+                  "match": [
+                    "Meribel Valley: Doron"
+                  ]
+                }
+              ]
+            }
           ]
         },
         {

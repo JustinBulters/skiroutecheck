@@ -144,7 +144,8 @@
 {{end}}
 
 {{define "item"}}{{$p := .P}}{{with .R}}
-{{if eq .Kind "lift"}}<li class="lift{{if .Alts}} alt{{end}}"><span class="node"><span class="lamp sm {{.Lamp}}"></span></span><span class="what">{{if .Alts}}{{range $i, $a := .Alts}}{{if $i}} <span class="or" data-t="or">{{$p.T "or"}}</span> {{end}}{{$a}}{{end}}{{else}}{{.Name}}{{end}}</span>{{template "state" (pair $p .)}}</li>
+{{if eq .Kind "option"}}<li class="option{{if .Take}} take{{end}}"><span class="node"></span><span class="what"><span class="tag" data-t="{{if .Extra}}extra{{else}}option{{end}}">{{if .Extra}}{{$p.T "extra"}}{{else}}{{$p.T "option"}}{{end}}</span>{{range .Parts}} <span class="part {{.Level}}">{{if eq .Kind "piste"}}<span class="disc{{if not .Number}} bare{{end}}"><span>{{.Number}}</span></span>{{end}}{{.Name}}</span>{{end}}{{if .Hint}} <span class="hint" data-tx="{{$p.TXJ .Hint}}">{{$p.TX .Hint}}</span>{{end}}</span>{{if .Take}}<span class="state go"><span class="lamp sm {{.Lamp}}"></span><span data-t="option.take">{{$p.T "option.take"}}</span></span>{{else}}<span class="state" data-t="state.{{.State}}">{{$p.T (print "state." .State)}}</span>{{end}}</li>
+{{else if eq .Kind "lift"}}<li class="lift{{if .Alts}} alt{{end}}"><span class="node"><span class="lamp sm {{.Lamp}}"></span></span><span class="what">{{if .Alts}}{{range $i, $a := .Alts}}{{if $i}} <span class="or" data-t="or">{{$p.T "or"}}</span> {{end}}{{$a}}{{end}}{{else}}{{.Name}}{{end}}</span>{{template "state" (pair $p .)}}</li>
 {{else}}<li class="piste {{.Level}}{{if ne .State "open"}} closed{{end}}"><span class="node"><span class="disc">{{if eq .Level "route-s"}}<span>{{.Number}}</span>{{else}}{{.Number}}{{end}}</span></span><span class="what">{{.Name}}</span>{{template "state" (pair $p .)}}</li>{{end}}
 {{end}}{{end}}
 

@@ -419,13 +419,7 @@
                 "name": "Bildegg",
                 "number": "304",
                 "level": "route"
-              }
-            ]
-          ]
-        },
-        {
-          "any": [
-            [
+              },
               {
                 "kind": "piste",
                 "name": "Dorfabfahrt",
@@ -433,6 +427,23 @@
                 "level": "blue"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Luchere",
+                  "number": "270",
+                  "level": "blue"
+                }
+              ],
+              "note": {
+                "nl": "helemaal tot het dalstation van de Steffisalp-Express",
+                "en": "all the way to the Steffisalp-Express valley station",
+                "de": "ganz bis zur Talstation des Steffisalp-Express"
+              }
+            }
           ]
         }
       ]
@@ -607,6 +618,18 @@
                 "level": "blue"
               }
             ]
+          ],
+          "options": [
+            {
+              "items": [
+                {
+                  "kind": "piste",
+                  "name": "Steinmännle",
+                  "number": "181",
+                  "level": "red"
+                }
+              ]
+            }
           ]
         },
         {

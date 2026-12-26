@@ -12,7 +12,7 @@ The circuits are:
 
 Each circuit has a light:
 
-- **Green** means every lift and piste the route needs is open. For a route with two directions, green means at least one direction is fully open.
+- **Green** means you can ski the whole route: every lift and piste it needs is open, or an optional route replaces the closed part (the card then says which one). For a route with two directions, green means at least one direction is fully open.
 - **Red** means the route is not fully open.
 - **Grey** means the data is older than 6 hours, or has never been fetched.
 
@@ -30,7 +30,7 @@ This is a status summary, not a guarantee. Check the official resort sites befor
 
 ## How it works
 
-The server fetches the public live-status pages of the three resorts every 2 hours. It parses the lift and piste status from each page, compares it with the lifts and pistes each route needs, and caches the result in memory and in `/data/cache.json`. Requests are answered from the cache, so the resort sites are not hit per visitor.
+The server fetches the public live-status pages of the resorts every 30 minutes. It parses the lift and piste status from each page, compares it with the lifts and pistes each route needs, and caches the result in memory and in `/data/cache.json`. Requests are answered from the cache, so the resort sites are not hit per visitor.
 
 Every value taken from a resort page is HTML-escaped before it is shown.
 
@@ -50,7 +50,7 @@ The program reads these environment variables. All of them are optional.
 |---|---|---|
 | `LISTEN_ADDR` | `:8080` | Address and port to listen on |
 | `DATA_DIR` | `./data` | Directory for `cache.json` |
-| `FETCH_INTERVAL` | `2h` | How often the resort pages are fetched (Go duration) |
+| `FETCH_INTERVAL` | `30m` | How often the resort pages are fetched (Go duration) |
 | `SEASON` | `11-20..04-30` | Yearly window in which fetching is active, as `MM-DD..MM-DD` |
 | `USER_AGENT_CONTACT` | this repository's URL | URL added to the User-Agent of outgoing requests, so resorts know who is asking |
 | `HEALTH_TOKEN` | (empty) | Optional. When set, `/healthz/data` requires the header `X-Health-Token: <token>` and answers `404` without it. `/healthz` stays public |

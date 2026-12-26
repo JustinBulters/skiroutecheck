@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+- Optional routes: a step of a circuit can have optional lifts/pistes with the same start and end, taken from the official maps. They are always shown in the line diagram. When the official line is closed and an optional route is open, the circuit stays green, the card says "open via an optional route" and the diagram marks which one to take.
+- Runs a resort only suggests on top of a circuit (3 Vallées: Téléphone, Combe Saulire) are shown as "Extra" and never count.
+
+### Changed
+- The Challenge: only the lifts decide the light, because the resort leaves the choice of pistes to the skier ("The choice of slopes between lift rides is entirely up to you", fieberbrunn.com). Closed pistes are still shown.
+- Resort data is fetched every 30 minutes instead of every 2 hours (default of `FETCH_INTERVAL`). A compose file that sets `FETCH_INTERVAL: "2h"` keeps the old interval until you change it.
+- `/healthz/data` also reports optional routes that no longer match the resort's data.
+
 ## [1.3.2] - 2026-12-06
 
 ### Fixed

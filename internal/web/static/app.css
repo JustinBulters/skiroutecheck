@@ -170,12 +170,12 @@ ol.line li.piste .what { color: var(--muted); font-size: 15px; }
   border: 2px solid var(--paper); box-sizing: content-box;
 }
 /* black stays black in dark mode; a light rim keeps it visible, like the white edge on a real piste sign */
-li.black .disc { border-color: var(--p-black-edge); }
+li.black .disc, .part.black .disc { border-color: var(--p-black-edge); }
 ol.line li.black.piste::before { box-shadow: 0 0 0 1px var(--p-black-edge); }
 /* orange is too light for white figures: slate ink, in both themes */
-li.route-s .disc { color: #18232d; border-radius: 3px; transform: rotate(45deg); width: 20px; height: 20px; }
-li.route-s .disc span { display: block; transform: rotate(-45deg); line-height: 20px; }
-li.blue { --pc: var(--p-blue); } li.red { --pc: var(--p-red); } li.black { --pc: var(--p-black); } li.route-s { --pc: var(--p-route); }
+li.route-s .disc, .part.route-s .disc { color: #18232d; border-radius: 3px; transform: rotate(45deg); width: 20px; height: 20px; }
+li.route-s .disc span, .part.route-s .disc span { display: block; transform: rotate(-45deg); line-height: 20px; }
+li.blue, .part.blue { --pc: var(--p-blue); } li.red, .part.red { --pc: var(--p-red); } li.black, .part.black { --pc: var(--p-black); } li.route-s, .part.route-s { --pc: var(--p-route); }
 
 .state { font-size: 14px; color: var(--muted); }
 ol.line .state:not(.closed) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -184,6 +184,23 @@ ol.line .state:not(.closed) { position: absolute; width: 1px; height: 1px; overf
 /* either/or stop */
 li.alt .what { display: flex; flex-wrap: wrap; gap: 2px 10px; }
 li.alt .or { color: var(--muted); font-weight: 400; }
+
+/* optional route: a siding off the main line, dashed until you need it */
+ol.line li.option { min-height: 40px; }
+ol.line li.option .node::after {
+  content: ""; position: absolute; left: 10px; top: 50%; width: 22px; border-top: 2px dashed var(--stale);
+}
+ol.line li.option .what { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 5px 0 5px 4px; color: var(--muted); font-size: 14.5px; }
+ol.line li.option .part { display: inline-flex; align-items: center; gap: 7px; }
+ol.line li.option .disc { width: 20px; height: 20px; line-height: 20px; font-size: 11.5px; border-width: 1px; flex: none; }
+ol.line li.option .disc.bare { width: 11px; height: 11px; }
+ol.line li.option .route-s .disc { width: 16px; height: 16px; margin: 0 3px; }
+ol.line li.option .route-s .disc span { line-height: 16px; }
+ol.line li.option .state { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+ol.line li.option.take .node::after { border-top: 3px solid var(--ink); }
+ol.line li.option.take .what, ol.line li.option.take .state { color: var(--ink); font-weight: 600; }
+ol.line li.option.take .tag, ol.line li.option.take .hint { font-weight: 400; }
+.state.go { display: inline-flex; align-items: center; gap: 9px; }
 
 /* compact lift grid (routes without piste data) */
 ul.lifts { list-style: none; margin: 0 0 22px; padding: 0; columns: 2 230px; column-gap: 24px; }
