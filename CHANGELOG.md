@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
 ### Added
 - Optional routes: a step of a circuit can have optional lifts/pistes with the same start and end, taken from the official maps. They are always shown in the line diagram. When the official line is closed and an optional route is open, the circuit stays green, the card says "open via an optional route" and the diagram marks which one to take.
 - Runs a resort only suggests on top of a circuit (3 Vallées: Téléphone, Combe Saulire) are shown as "Extra" and never count.

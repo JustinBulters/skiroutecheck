@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.4.0",
+    "date": "2026-12-26",
+    "text": {
+      "nl": "Is een stuk van een ronde dicht, dan telt een open optionele route voortaan mee; het verloop laat zien waar je langs moet. Bij The Challenge tellen alleen nog de liften, en de status wordt elk half uur opgehaald.",
+      "en": "When part of a circuit is closed, an open optional route now counts instead; the diagram shows which way to go. For The Challenge only the lifts count, and the status is fetched every half hour.",
+      "de": "Ist ein Teil einer Runde gesperrt, zählt jetzt eine offene optionale Route; der Verlauf zeigt, wo es langgeht. Bei The Challenge zählen nur noch die Lifte, und der Status wird jede halbe Stunde abgerufen."
+    }
+  },
+  {
     "version": "1.3.2",
     "date": "2026-12-06",
     "text": {
