@@ -20,8 +20,9 @@ A route is **green** only when every required lift **and** piste is open or repl
 - Docker image: distroless, non-root, read-only filesystem.
 
 ## Hard rules
-- **No cookies.** Language and theme preferences live in `localStorage` only. One URL `/`; the server picks the language from `Accept-Language`.
+- **No cookies.** Language and theme preferences live in `localStorage` only. The status page is `/`, the history page `/history`; the server picks the language from `Accept-Language`.
 - **Not findable.** `robots.txt` disallows all crawlers, every response sends `X-Robots-Tag: noindex…`, and known bots get a 403.
+- **`/history` stays hidden (user's choice, Dec 2026).** Anyone who types the URL may see it, but nothing on the site links to it or mentions it: not the main page, not `robots.txt`, not `changelog.json` (shown in every footer). `CHANGELOG.md` may.
 - **No private info in the repo.** The real domain, NAS IP, paths and HAProxy config go in gitignored local files only. Docs use `skiroutecheck.example.com` and `192.0.2.x`.
 - **Security.** No `Server` header, a strict CSP, outbound URLs compiled into the binary, scraped text always escaped, and generic error pages.
 - **Light.** The page must stay under 20 KB gzipped without the map. Leaflet loads only when a route card is opened.
@@ -42,6 +43,7 @@ The page is modelled on a lift-station lamp board and Austrian piste signage.
 - `internal/scrape/` — one scraper per resort (`arlberg.go`, `saalbach.go`, `hochkoenig.go`, `dolomiti.go`, `les3vallees.go`) plus pure `Parse*` functions; recorded fixtures in `testdata/`.
 - `internal/routes/data/` — `resorts.json` and `route-*.json` (embedded). Each route has variants; a variant is a list of steps; a step is open when ANY alternative is fully open; an alternative lists lifts/pistes that must ALL be open. A step can have `options` (optional routes that replace it when closed, with an optional `note`) or be `extra` (shown, never counts); a route can have `free_pistes` (only lifts decide). Unknown JSON fields are rejected.
 - `internal/status/` — `Evaluate` (green/red/grey), `Match` (name matching, piste number fallback), `Store` (cache.json), `Scheduler`. `match_<resort>_test.go` guards that route names still exist in the resort fixtures.
+- `internal/status/history.go` — `History` (history.json): what changed per route between two checks. `internal/web/history.go` + `templates/history.html` show it; `cmd/skiroutecheck/demo_history.go` invents a history for `DEMO_DIR`.
 - `internal/web/` — handlers, `templates/`, `i18n/{nl,en,de}.json`, `static/` (app.css, app.js, map.js, leaflet/, fonts/, geo/), `changelog.json` (shown in the footer).
 
 ## Working on it
@@ -61,6 +63,9 @@ Docker Compose, port `8089:8080`, a `./data` volume, behind a TLS-terminating re
 ## Behaviour notes
 - A route with several variants is green when at least one variant is fully open (Königstour: yellow/orange direction), or, with `"all_variants": true`, only when every variant is open (Run of Fame: north + south together make the 85 km circuit). The card shows a lamp per direction.
 - Outside 08:00–17:00 Vienna time the page adds a note that the lifts are closed for the day; lights keep today's last status.
+- History compares only checks between 09:30 and 15:30 Vienna time, the first of a day with the last of the day before, so the evening closing is never a change (user's choice). Both checks are evaluated with today's route files, so a release that edits a route makes no fake openings. A lift that is missing or unknown in one check is not a change (`align` fills it in by the resort's own name, never by piste number: numbers repeat within a resort). A resort, lift or piste that was away for more than 7 days starts over. One season is kept; it is dropped at the first check of the next one.
+- "Open since" on a history card comes from the stored state per route: an exact time only when a check saw the light flip, else "since at least". An unreadable history.json is moved to `history.json.bad-<time>`, never overwritten.
+- The history card shows the last daytime state, so in the evening it can differ from the main page.
 - Off-season (`SEASON`, default 11-20..04-30) shows a "season closed" message and skips fetching.
 - Visitor IPs are not logged.
 - `/healthz` = process alive (Docker, HAProxy). `/healthz/data` = 503 in season when data is >6 h old or a route item no longer matches (for Uptime Kuma); with `HEALTH_TOKEN` set it needs a matching `X-Health-Token` header, else 404. Both bypass the bot block.

@@ -64,7 +64,13 @@ func (s *Store) save() error {
 	if err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(filepath.Dir(s.path), ".cache-*.json")
+	return writeFileAtomic(s.path, b)
+}
+
+// writeFileAtomic replaces path with b through a temporary file, so a crash
+// never leaves a half-written file behind.
+func writeFileAtomic(path string, b []byte) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+"-*")
 	if err != nil {
 		return err
 	}
@@ -73,10 +79,14 @@ func (s *Store) save() error {
 		_ = tmp.Close()
 		return err
 	}
+	if err := tmp.Sync(); err != nil { // or a power cut could leave it empty
+		_ = tmp.Close()
+		return err
+	}
 	if err := tmp.Close(); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), s.path)
+	return os.Rename(tmp.Name(), path)
 }
 
 // Put stores the latest snapshot of a resort.
@@ -138,6 +148,7 @@ type Scheduler struct {
 	Season   Season
 	Loc      *time.Location
 	Log      *slog.Logger
+	History  *History // optional: records openings and closings
 }
 
 // Run blocks until ctx is cancelled.
@@ -171,6 +182,7 @@ func (sc *Scheduler) fetchAll(ctx context.Context) {
 		} else {
 			snap.Resort = id
 			sc.Store.Put(snap)
+			sc.record(snap)
 			sc.Log.Info("fetched", "resort", id, "facilities", len(snap.Facilities))
 		}
 		if ctx.Err() != nil {
@@ -179,5 +191,17 @@ func (sc *Scheduler) fetchAll(ctx context.Context) {
 	}
 	if err := sc.Store.save(); err != nil {
 		sc.Log.Warn("saving cache failed", "err", err)
+	}
+}
+
+// record saves right away: a restart halfway a round must not lose a change,
+// because unlike the current status it cannot be fetched again.
+func (sc *Scheduler) record(snap scrape.Snapshot) {
+	if sc.History == nil {
+		return
+	}
+	sc.History.Record(snap)
+	if err := sc.History.Save(); err != nil {
+		sc.Log.Warn("saving history failed", "err", err)
 	}
 }

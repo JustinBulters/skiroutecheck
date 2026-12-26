@@ -38,6 +38,8 @@
     return out;
   }
   function fmtNum(lang, s) { return lang === 'en' ? s : s.replace('.', ','); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function isoDate(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
 
   function loadDicts() {
     if (dicts) return Promise.resolve(dicts);
@@ -68,10 +70,20 @@
         el.textContent = fmtNum(lang, el.getAttribute('data-num'));
       });
       document.querySelectorAll('[data-date]').forEach(function (el) {
-        var p = el.getAttribute('data-date').split('-');
-        var dt = new Date(+p[0], +p[1] - 1, +p[2]);
-        var day = t(dict, 'day.' + dt.getDay());
-        el.textContent = t(dict, 'date', { Day: day.charAt(0).toUpperCase() + day.slice(1), d: dt.getDate(), month: t(dict, 'month.' + (dt.getMonth() + 1)) });
+        var dt = isoDate(el.getAttribute('data-date'));
+        el.textContent = t(dict, 'date', { Day: cap(t(dict, 'day.' + dt.getDay())), d: dt.getDate(), month: t(dict, 'month.' + (dt.getMonth() + 1)) });
+      });
+      // /history dates and the sentences around them (same rules as dated in
+      // internal/web/history.go). The server decides what is today.
+      document.querySelectorAll('[data-day]').forEach(function (el) {
+        var dt = isoDate(el.getAttribute('data-day'));
+        var rel = el.getAttribute('data-day-rel'), key = el.getAttribute('data-since');
+        var month = t(dict, 'month.' + (dt.getMonth() + 1));
+        var day = rel ? t(dict, 'hist.' + rel) : t(dict, 'hist.date', { day: t(dict, 'day.' + dt.getDay()), d: dt.getDate(), month: month });
+        if (el.hasAttribute('data-day-cap')) day = cap(day);
+        var args = parse(el.getAttribute('data-a')) || {};
+        args.day = day; args.d = dt.getDate(); args.month = month;
+        el.textContent = key ? t(dict, key, args) : day;
       });
       document.querySelectorAll('[data-lang]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));

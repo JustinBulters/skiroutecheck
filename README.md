@@ -32,6 +32,8 @@ This is a status summary, not a guarantee. Check the official resort sites befor
 
 The server fetches the public live-status pages of the resorts every 30 minutes. It parses the lift and piste status from each page, compares it with the lifts and pistes each route needs, and caches the result in memory and in `/data/cache.json`. Requests are answered from the cache, so the resort sites are not hit per visitor.
 
+`/history` lists per route when it opened or closed and which lifts and pistes changed. The changes of the current season are kept in `/data/history.json`.
+
 Every value taken from a resort page is HTML-escaped before it is shown.
 
 ## Run locally
@@ -49,7 +51,7 @@ The program reads these environment variables. All of them are optional.
 | Variable | Default | Meaning |
 |---|---|---|
 | `LISTEN_ADDR` | `:8080` | Address and port to listen on |
-| `DATA_DIR` | `./data` | Directory for `cache.json` |
+| `DATA_DIR` | `./data` | Directory for `cache.json` and `history.json` (back up the latter: past changes can't be fetched again) |
 | `FETCH_INTERVAL` | `30m` | How often the resort pages are fetched (Go duration) |
 | `SEASON` | `11-20..04-30` | Yearly window in which fetching is active, as `MM-DD..MM-DD` |
 | `USER_AGENT_CONTACT` | this repository's URL | URL added to the User-Agent of outgoing requests, so resorts know who is asking |
