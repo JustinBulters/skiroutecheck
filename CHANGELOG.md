@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Security
+- Updated Go to 1.27.5 and `golang.org/x/net` to 0.65.0, which fix four vulnerabilities in Go's HTTP and JSON code (GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052). The Docker build image is pinned to the matching Go 1.27.5 version.
+
 ## [1.3.2] - 2026-12-06
 
 ### Fixed
