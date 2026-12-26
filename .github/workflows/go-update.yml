@@ -1,0 +1,69 @@
+name: go update
+
+# Once a week: is there a newer Go patch release? Then update go.mod and the
+# build image in the Dockerfile together, run the tests and open one pull request.
+# Dependabot can't do this: it doesn't touch the Go version in go.mod, and its
+# pull request for the image alone fails govulncheck, which uses go.mod.
+# Nothing is merged or released automatically.
+#
+# Needs: Settings > Actions > General > "Allow GitHub Actions to create and
+# approve pull requests".
+on:
+  schedule:
+    - cron: "23 5 * * 5" # Fridays 05:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: go-update
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # push the update branch
+      pull-requests: write  # open the pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - id: go
+        name: look for a newer Go
+        run: bash .github/scripts/update-go.sh
+      - if: steps.go.outputs.version
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: test with the new version
+        if: steps.go.outputs.version
+        run: go test ./...
+      - name: open the pull request
+        if: steps.go.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.go.outputs.version }}
+        run: |
+          branch="go-update/$VERSION"
+          # One pull request per version, also when you closed it without merging.
+          if [ -n "$(gh pr list --state all --head "$branch" --json number --jq '.[].number')" ]; then
+            echo "There already is a pull request for Go $VERSION"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -m "security: update Go to $VERSION" -- go.mod Dockerfile
+          gh auth setup-git
+          git push --force origin "$branch"
+          cat > "$RUNNER_TEMP/body.md" <<BODY
+          Updates Go to $VERSION in \`go.mod\` and the build image in the \`Dockerfile\`. The tests passed with this version.
+
+          Release notes: https://go.dev/doc/devel/release
+
+          1. Click **Approve workflows to run** to start the full CI (govulncheck, Trivy).
+          2. Merge when CI is green.
+          3. The site only gets the fix with a new release: add it to the changelog and push a \`v*\` tag.
+          BODY
+          gh pr create --base main --head "$branch" --title "security: update Go to $VERSION" --body-file "$RUNNER_TEMP/body.md"

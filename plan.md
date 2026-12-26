@@ -8,7 +8,7 @@
 - [x] Route GeoJSON + lazy Leaflet map (OpenTopoMap + OpenSnowMap overlay)
 - [x] Docker image + compose example, CI (vet, staticcheck, gosec, govulncheck, gitleaks, Trivy)
 - [x] First deploy and a live fetch against all three resorts (2026-12-05: 289 / 227 / 93 items, every route item matched)
-- [x] Pin GitHub Actions, CI tools and base images by digest/version (Dependabot keeps them current)
+- [x] Pin GitHub Actions, CI tools and base images by digest/version (Dependabot keeps them current; the weekly `go update` workflow does Go itself)
 - [x] Publish the image to GHCR from CI on version tags (multi-arch), NAS pulls instead of builds
 - [x] Run of Fame: official lift + piste list (both directions) from the Ski Arlberg leaflet
 - [x] The Challenge: official piste numbers per lift

@@ -32,3 +32,4 @@ skiroutecheck is built to expose as little as possible:
 - **Hardened container.** The image is distroless, runs as a non-root user, and has a read-only root filesystem.
 - **Pinned deployment.** The example Compose file pins the image by version and digest, publishes the port on loopback only, and shows how to verify the build attestation with `gh attestation verify`.
 - **Automated checks in CI.** The pipeline runs `govulncheck`, `gosec`, `gitleaks` and Trivy on every change.
+- **Go security updates.** A weekly job (`go update`) opens a pull request when a new Go patch release is out. Dependabot covers the Go modules, the GitHub Actions and the base images.

@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security
+- A weekly GitHub Actions job (`go update`) looks for a new Go patch release, updates `go.mod` and the pinned build image together, runs the tests and opens a pull request. Dependabot does not update the Go version in `go.mod`.
+
 ## [1.4.0] - 2026-12-26
 
 ### Added
